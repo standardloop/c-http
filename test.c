@@ -1,14 +1,14 @@
 #include <assert.h>
-#include <standardloop/logger.h>
+#include <standardloop/testing.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "./todo.h"
+#include "./http.h"
 
 int main(void)
 {
-    InitLogger(TRACE, STANDARD_FMT, false, true, true, true);
-    TestTodo();
-    assert(1);
+    TestingInit();
+    TestCaseVerify(true, "Test", 1);
+    TestingTearDown();
     return EXIT_SUCCESS;
 }

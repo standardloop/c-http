@@ -4,19 +4,19 @@ version: "3"
 silent: true
 
 includes:
-  c: https://raw.githubusercontent.com/standardloop/taskfiles/refs/heads/main/c.yml # can pin in future
-  # c: ../taskfiles/c.yml
+  c: '{{ if eq .CI "true" }}https://raw.githubusercontent.com/standardloop/taskfiles/refs/heads/main/c.yml{{ else }}../taskfiles/c.yml{{ end }}'
+  # https://github.com/go-task/task/discussions/3030
 
 vars:
   DYN_LIBS_USED: "-lstandardloop-logger -lstandardloop-collections -lstandardloop-util"
   TEST_EXECUTABLE_NAME: test
   SOURCE_FILES:
-    - todo.c
+    - server/response/codes.c
   TEST_SOURCE_FILES:
-    - todo.test.c
+    - server/response/codes.test.c
   # for releasing
-  DYLIB_NAME: libstandardloop-todo.dylib
-  DYLIB_HEADER: todo.h
+  DYLIB_NAME: libstandardloop-http.dylib
+  DYLIB_HEADER: http.h
 
 tasks:
   list:
