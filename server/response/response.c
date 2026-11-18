@@ -23,13 +23,13 @@ const char *METHOD_NOT_SUPP_STRING =
     "HTTP/1.1 405 Method Not Allowed \nServer: c-http/v0.0.0\nContent-Type: "
     "text/plain\nContent-Length: 3\n\n405";
 
-char *generateResponseDate();
-ComplexHashMap *generateDefaultResponseHeaders();
-// char *headersToString(HashMap *);
+static char *generateResponseDate();
+static ComplexHashMap *generateDefaultResponseHeaders();
+static char *headersToString(ComplexHashMap *);
 
 #define DATE_BUFFER_SIZE 100
 
-char *generateResponseDate()
+static char *generateResponseDate()
 {
     char *date_string = malloc(sizeof(char) * DATE_BUFFER_SIZE);
     if (date_string == NULL)
@@ -45,7 +45,7 @@ char *generateResponseDate()
 }
 
 // TODO: null checks
-ComplexHashMap *generateDefaultResponseHeaders()
+static ComplexHashMap *generateDefaultResponseHeaders()
 {
     ComplexHashMap *response_headers = ComplexHashMapInitDefault();
     Item *key = NULL;
@@ -76,7 +76,7 @@ ComplexHashMap *generateDefaultResponseHeaders()
 }
 
 // hmm
-char *headersToString(ComplexHashMap *map)
+static char *headersToString(ComplexHashMap *map)
 {
     if (map == NULL)
     {
@@ -150,7 +150,7 @@ char *headersToString(ComplexHashMap *map)
     return obj_as_string;
 }
 
-void FreeHTTPResponse(HTTPResponse *response)
+extern void FreeHTTPResponse(HTTPResponse *response)
 {
     if (response != NULL)
     {
@@ -163,7 +163,7 @@ void FreeHTTPResponse(HTTPResponse *response)
     }
 }
 
-HTTPResponse *CreateHTTPResponse()
+extern HTTPResponse *HTTPResponseInit()
 {
     HTTPResponse *response = malloc(sizeof(HTTPResponse));
     if (response == NULL)
@@ -173,7 +173,7 @@ HTTPResponse *CreateHTTPResponse()
     response->response_code = 0;
     response->version = NULL;
     response->body = NULL;
-    // response->headers = generateDefaultResponseHeaders();
+    response->headers = generateDefaultResponseHeaders();
     if (response->headers == NULL)
     {
         // FIXME
@@ -183,7 +183,7 @@ HTTPResponse *CreateHTTPResponse()
     return response;
 }
 
-char *HTTPResponseToString(HTTPResponse *resp)
+extern char *HTTPResponseToString(HTTPResponse *resp)
 {
 
     // "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 6\n\nHello!";
@@ -252,19 +252,19 @@ char *HTTPResponseToString(HTTPResponse *resp)
     chars_written++;
 
     // Headers
-    //     char *headers_as_string = headersToString(resp->headers);
-    //     if (headers_as_string == NULL)
-    //     {
-    //         free(resp_as_string);
-    //         return NULL;
-    //     }
-    //
-    //     size_t headers_as_string_size = strlen(headers_as_string) + 1; // +1
-    //     for \n resp_as_string_size += headers_as_string_size; resp_as_string
-    //     = realloc(resp_as_string, resp_as_string_size);
-    //     CopyStringCanary(resp_as_string, headers_as_string, chars_written);
-    //     chars_written += headers_as_string_size - 1;
-    //     resp_as_string[chars_written] = NEWLINE_CHAR;
+    char *headers_as_string = headersToString(resp->headers);
+    if (headers_as_string == NULL)
+    {
+        free(resp_as_string);
+        return NULL;
+    }
+
+    size_t headers_as_string_size = strlen(headers_as_string) + 1; // +1 for \n
+    resp_as_string_size += headers_as_string_size;
+    resp_as_string = realloc(resp_as_string, resp_as_string_size);
+    CopyStringCanary(resp_as_string, headers_as_string, chars_written);
+    chars_written += headers_as_string_size - 1;
+    resp_as_string[chars_written] = NEWLINE_CHAR;
     chars_written++;
 
     // BODY

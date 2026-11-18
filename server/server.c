@@ -82,7 +82,7 @@ HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
     http_server->num_threads = num_threads;
     http_server->queue_buffer_size = queue_buffer_size;
 
-    http_server->router = InitRouter();
+    http_server->router = RouterInit();
     if (http_server->router == NULL)
     {
         free(http_server);
@@ -179,7 +179,7 @@ void HTTPServerFree(HTTPServer *http_server)
     {
         if (http_server->router != NULL)
         {
-            FreeRouter(http_server->router);
+            RouterFree(http_server->router);
         }
         free(http_server);
     }

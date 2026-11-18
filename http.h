@@ -115,9 +115,9 @@ enum HTTPMethod
     HTTPFAKE
 };
 
-char *HTTPMethodToStr(enum HTTPMethod);
-enum HTTPMethod HTTPStrToMethod(char *);
-enum HTTPMethod ParseRequestMethod(char *, size_t);
+extern char *HTTPMethodToStr(enum HTTPMethod);
+extern enum HTTPMethod HTTPStrToMethod(char *);
+extern enum HTTPMethod ParseRequestMethod(char *, size_t);
 
 typedef struct
 {
@@ -135,23 +135,23 @@ typedef struct
 
 } HTTPRequest;
 
-HTTPRequest *CreateParsedHTTPRequest(char *, size_t);
+extern HTTPRequest *CreateParsedHTTPRequest(char *, size_t);
 
-void FreeHTTPRequest(HTTPRequest *);
-void PrintHTTPRequest(HTTPRequest *);
+extern void FreeHTTPRequest(HTTPRequest *);
+extern void PrintHTTPRequest(HTTPRequest *);
 
 typedef struct
 {
     int client_socket;
     char *version; // 1.1
     enum HTTPCode response_code;
-    HashMap *headers;
+    ComplexHashMap *headers;
     char *body; // FIXME
 } HTTPResponse;
 
-void FreeHTTPResponse(HTTPResponse *);
-HTTPResponse *CreateHTTPResponse();
-char *HTTPResponseToString(HTTPResponse *);
+extern void FreeHTTPResponse(HTTPResponse *);
+extern HTTPResponse *HTTPResponseInit();
+extern char *HTTPResponseToString(HTTPResponse *);
 
 #define ROUTER_ERROR -1
 
@@ -193,14 +193,14 @@ typedef struct
     // bool add_cerver_header;
 } Router;
 
-Router *InitRouter();
-void FreeRouter(Router *);
+extern Router *RouterInit();
+extern void RouterFree(Router *);
 
-RouteTable *InitRouteTable(enum HTTPMethod, int);
-void PrintRouteTable(RouteTable *tabe);
-int AddRouteToTable(RouteTable *, char *, RouteHandler *);
+extern RouteTable *InitRouteTable(enum HTTPMethod, int);
+extern void PrintRouteTable(RouteTable *tabe);
+extern int AddRouteToTable(RouteTable *, char *, RouteHandler *);
 
-Route *GetRouteFromTable(RouteTable *, char *);
+extern Route *GetRouteFromTable(RouteTable *, char *);
 
 typedef struct
 {
@@ -215,9 +215,9 @@ typedef struct
     // RouteTable *_table;
 } HTTPServer;
 
-HTTPServer *HTTPServerInit(int, int, int);
-void HTTPServerFree(HTTPServer *);
-int HTTPServerStart(HTTPServer *);
+extern HTTPServer *HTTPServerInit(int, int, int);
+extern void HTTPServerFree(HTTPServer *);
+extern int HTTPServerStart(HTTPServer *);
 
 // thread
 enum ThreadPolicy
@@ -247,15 +247,15 @@ typedef struct
 
 } ThreadPool;
 
-ThreadPool *ThreadPoolInit(int);
-void ThreadPoolShutdown(ThreadPool *thread_pool);
-void ThreadPoolFree(ThreadPool *thread_pool);
-void ThreadsStart(Router *router, Scheduler *, ThreadPool *);
-Scheduler *SchedulerInit(enum ThreadPolicy, int);
-void ScheduleRequestToBeHandled(Scheduler *, ThreadPool *, int);
-void CompleteAlreadyScheduledRequests(Scheduler *, ThreadPool *);
-int AcceptRequest(Scheduler *, ThreadPool *);
-void SchedulerFree(Scheduler *);
+extern ThreadPool *ThreadPoolInit(int);
+extern void ThreadPoolShutdown(ThreadPool *thread_pool);
+extern void ThreadPoolFree(ThreadPool *thread_pool);
+extern void ThreadsStart(Router *router, Scheduler *, ThreadPool *);
+extern Scheduler *SchedulerInit(enum ThreadPolicy, int);
+extern void ScheduleRequestToBeHandled(Scheduler *, ThreadPool *, int);
+extern void CompleteAlreadyScheduledRequests(Scheduler *, ThreadPool *);
+extern int AcceptRequest(Scheduler *, ThreadPool *);
+extern void SchedulerFree(Scheduler *);
 
 typedef struct
 {
@@ -265,12 +265,12 @@ typedef struct
     Router *router;
 } ThreadArg;
 
-void *ThreadWorker(void *arg);
+extern void *ThreadWorker(void *arg);
 
 ///
-void HandleRequest(Router *, int);
-void HandleGenericError(int, enum HTTPCode);
-void HandleStaticPath(int client_socket, char *path);
-void SendResponse(HTTPResponse *);
+extern void HandleRequest(Router *, int);
+extern void HandleGenericError(int, enum HTTPCode);
+extern void HandleStaticPath(int client_socket, char *path);
+extern void SendResponse(HTTPResponse *);
 
 #endif

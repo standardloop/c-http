@@ -68,7 +68,7 @@ void HandleRequest(Router *router, int client_socket)
             if (router != NULL)
             {
                 Log(TRACE, "Router is not NULL");
-                response = CreateHTTPResponse();
+                response = HTTPResponseInit();
                 if (response == NULL)
                 {
                     Log(ERROR, "cannot allocate memory for HTTPResponse\n");

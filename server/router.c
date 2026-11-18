@@ -253,7 +253,7 @@ Route *GetRouteFromTable(RouteTable *table, char *path)
     return NULL;
 }
 
-Router *InitRouter()
+Router *RouterInit()
 {
     Router *router = (Router *)malloc(sizeof(Router));
     if (router == NULL)
@@ -310,7 +310,7 @@ int AddRouteToTable(RouteTable *table, char *path,
     return table->size;
 }
 
-void FreeRouter(Router *router)
+void RouterFree(Router *router)
 {
     if (router != NULL)
     {
