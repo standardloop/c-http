@@ -3,12 +3,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <standardloop/util.h>
+
 #include "./http.h"
 
 int main(void)
 {
-    TestingInit();
-    TestCaseVerify(true, "Test", 1);
-    TestingTearDown();
+    // TestingInit();
+    // // TestCaseVerify(true, "Test", 1);
+    // TestingTearDown();
+
+    int port = atoi(GetEnv("PORT", "8080"));
+    int num_threads = atoi(GetEnv("NUM_THREADS", "4"));
+    int buffer_size = atoi(GetEnv("BUFFER_SIZE", "100"));
+
+    HTTPServer *server = HTTPServerInit(port, num_threads, buffer_size);
+    HTTPServerStart(server);
     return EXIT_SUCCESS;
 }

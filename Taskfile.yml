@@ -1,7 +1,7 @@
 ---
 version: "3"
 
-silent: true
+# silent: true
 
 includes:
   c: '{{ if eq .CI "true" }}https://raw.githubusercontent.com/standardloop/taskfiles/refs/heads/main/c.yml{{ else }}../taskfiles/c.yml{{ end }}'
@@ -11,6 +11,15 @@ vars:
   DYN_LIBS_USED: "-lstandardloop-logger -lstandardloop-collections -lstandardloop-util"
   TEST_EXECUTABLE_NAME: test
   SOURCE_FILES:
+    - server/server.c
+    - server/router.c
+    - server/handler.c
+    - server/thread/pool.c
+    - server/thread/worker.c
+    - server/thread/scheduler.c
+    - server/request/request.c
+    - server/request/parser/parser.c
+    - server/response/response.c
     - server/response/codes.c
   TEST_SOURCE_FILES:
     - server/response/codes.test.c
@@ -27,7 +36,7 @@ tasks:
   default:
     desc: "Builds and runs the test program."
     cmds:
-      - task: test
+      - task: test:build
 
   dependencies:
     desc: "Downloads C program dependencies."

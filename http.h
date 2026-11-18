@@ -1,7 +1,13 @@
 #ifndef SL_HTTP_H
 #define SL_HTTP_H
 
+#include <netinet/in.h> // sockaddr_in
+#include <standardloop/collections.h>
 #include <stdbool.h>
+
+#define BUFFER_SIZE 1024
+#define MAX_LINE_LENGTH 50
+#define ERROR_SIZE_T 0
 
 // codes
 enum HTTPCode
@@ -89,5 +95,177 @@ enum HTTPCode
 extern char *HTTPClass(enum HTTPCode);
 extern char *HTTPStatusCodeToString(enum HTTPCode, bool);
 ///
+
+enum HTTPMethod
+{
+    HTTPGET,
+    HTTPHEAD,
+    HTTPPOST,
+    HTTPPUT,
+    HTTPDELETE,
+    HTTPCONNECT,
+    HTTPOPTIONS,
+    HTTPTRACE,
+    HTTPPATCH,
+    HTTPFAKE
+};
+
+char *HTTPMethodToStr(enum HTTPMethod);
+enum HTTPMethod HttpStrToMethod(char *);
+enum HTTPMethod ParseRequestMethod(char *, size_t);
+
+typedef struct
+{
+    int client_socket;
+    enum HTTPMethod method;
+    char *path;
+    HashMap *query_params;
+    char *version;  // 1.1
+    char *host;     // localhost
+    u_int16_t port; // 8080
+    enum HTTPCode bail_resp_code;
+    HashMap *headers;
+    // JSON *body; // for now only support JSON body
+    HashMap *path_params;
+
+} HTTPRequest;
+
+HTTPRequest *CreateParsedHttpRequest(char *, size_t);
+
+void FreeHttpRequest(HTTPRequest *);
+void PrintHttpRequest(HTTPRequest *);
+
+typedef struct
+{
+    int client_socket;
+    char *version; // 1.1
+    enum HTTPCode response_code;
+    HashMap *headers;
+    char *body; // FIXME
+} HTTPResponse;
+
+void FreeHttpResponse(HTTPResponse *);
+HTTPResponse *CreateHttpResponse();
+char *HttpResponseToString(HTTPResponse *);
+
+#define ROUTER_ERROR -1
+
+typedef void(RouteHandler)(const HTTPRequest *, HTTPResponse *);
+
+typedef struct
+{
+    char *param_name;
+    int path_index;
+} RouteParam;
+
+typedef struct route
+{
+    struct route *next;
+    RouteParam *params;
+    char *route_regex;
+    RouteHandler *handler;
+} Route;
+
+typedef struct
+{
+    Route *routes;
+    int size;
+    int max;
+    enum HTTPMethod method;
+} RouteTable;
+
+typedef struct
+{
+    RouteTable *head_table;
+    RouteTable *get_table;
+    RouteTable *options_table;
+    RouteTable *post_table;
+    RouteTable *put_table;
+    RouteTable *delete_table;
+    RouteTable *connect_table;
+    RouteTable *patch_table;
+    RouteTable *trace_table;
+    // bool add_cerver_header;
+} Router;
+
+Router *InitRouter();
+void FreeRouter(Router *);
+
+RouteTable *InitRouteTable(enum HTTPMethod, int);
+void PrintRouteTable(RouteTable *tabe);
+int AddRouteToTable(RouteTable *, char *, RouteHandler *);
+
+Route *GetRouteFromTable(RouteTable *, char *);
+
+typedef struct
+{
+    int server_fd;
+    struct sockaddr_in address;
+    int addrlen;
+    int num_threads;
+    int queue_buffer_size;
+    Router *router;
+
+    // FIXME do we need more?
+    // RouteTable *_table;
+} HTTPServer;
+
+HTTPServer *HTTPServerInit(int, int, int);
+void HTTPServerFree(HTTPServer *);
+void HTTPServerStart(HTTPServer *);
+
+// thread
+enum ThreadPolicy
+{
+    FIFO = 0
+};
+
+typedef struct
+{
+    enum ThreadPolicy policy;
+    int buffer_size;
+    int curr_size;
+    Queue *buffer;
+    volatile sig_atomic_t cerver_running;
+
+} Scheduler;
+
+typedef struct
+{
+    int num_threads;
+    int working_threads;
+    pthread_t *pool;
+    pthread_mutex_t LOCK;
+    pthread_cond_t FILL;
+    pthread_cond_t EMPTY;
+    pthread_cond_t SIG;
+
+} ThreadPool;
+
+ThreadPool *InitThreadPool(int);
+void ShutdownThreadPool(ThreadPool *thread_pool);
+void FreeThreadPool(ThreadPool *thread_pool);
+void StartThreads(Router *router, Scheduler *, ThreadPool *);
+Scheduler *InitScheduler(enum ThreadPolicy, int);
+void ScheduleRequestToBeHandled(Scheduler *, ThreadPool *, int);
+void CompleteAlreadyScheduledRequests(Scheduler *, ThreadPool *);
+int AcceptRequest(Scheduler *, ThreadPool *);
+void FreeScheduler(Scheduler *);
+
+typedef struct
+{
+    Scheduler *scheduler;
+    ThreadPool *workers;
+    int worker_number;
+    Router *router;
+} ThreadArg;
+
+void *ThreadWorker(void *arg);
+
+///
+void HandleRequest(Router *, int);
+void HandleGenericError(int, enum HTTPCode);
+void HandleStaticPath(int client_socket, char *path);
+void SendResponse(HTTPResponse *);
 
 #endif
