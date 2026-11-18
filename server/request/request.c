@@ -15,7 +15,7 @@
 #include <standardloop/util.h>
 
 // static char *locateQueryStart(char *, size_t);
-static HTTPRequest *createBlankHttpRequest();
+static HTTPRequest *createBlankHTTPRequest();
 
 // static char *locateQueryStart(char *buffer, size_t size)
 // {
@@ -35,7 +35,7 @@ static HTTPRequest *createBlankHttpRequest();
 //     return NULL;
 // }
 
-static HTTPRequest *createBlankHttpRequest()
+static HTTPRequest *createBlankHTTPRequest()
 {
     HTTPRequest *request = malloc(sizeof(HTTPRequest));
     if (request == NULL)
@@ -57,25 +57,25 @@ static HTTPRequest *createBlankHttpRequest()
     return request;
 }
 
-HTTPRequest *CreateParsedHttpRequest(char *buffer, size_t buffer_size)
+HTTPRequest *CreateParsedHTTPRequest(char *buffer, size_t buffer_size)
 {
     if (buffer == NULL || buffer_size == 0)
     {
-        Log(ERROR, "[4XX]: buffer is NULL for CreateParsedHttpRequest or "
+        Log(ERROR, "[4XX]: buffer is NULL for CreateParsedHTTPRequest or "
                    "buffer_size is 0\n");
         return NULL;
     }
-    HTTPRequest *request = createBlankHttpRequest();
+    HTTPRequest *request = createBlankHTTPRequest();
     if (request == NULL)
     {
-        Log(ERROR, "[5XX]: no memory for malloc-ing HttpRequest\n");
+        Log(ERROR, "[5XX]: no memory for malloc-ing HTTPRequest\n");
         return NULL;
     }
 
     return request;
 }
 
-void FreeHttpRequest(HTTPRequest *request)
+void FreeHTTPRequest(HTTPRequest *request)
 {
     if (request != NULL)
     {
@@ -114,7 +114,7 @@ void FreeHttpRequest(HTTPRequest *request)
 }
 
 // FIXME user logger here
-void PrintHttpRequest(HTTPRequest *request)
+void PrintHTTPRequest(HTTPRequest *request)
 {
     if (request->method != HTTPFAKE)
     {

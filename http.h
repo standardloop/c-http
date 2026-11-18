@@ -111,7 +111,7 @@ enum HTTPMethod
 };
 
 char *HTTPMethodToStr(enum HTTPMethod);
-enum HTTPMethod HttpStrToMethod(char *);
+enum HTTPMethod HTTPStrToMethod(char *);
 enum HTTPMethod ParseRequestMethod(char *, size_t);
 
 typedef struct
@@ -130,10 +130,10 @@ typedef struct
 
 } HTTPRequest;
 
-HTTPRequest *CreateParsedHttpRequest(char *, size_t);
+HTTPRequest *CreateParsedHTTPRequest(char *, size_t);
 
-void FreeHttpRequest(HTTPRequest *);
-void PrintHttpRequest(HTTPRequest *);
+void FreeHTTPRequest(HTTPRequest *);
+void PrintHTTPRequest(HTTPRequest *);
 
 typedef struct
 {
@@ -144,9 +144,9 @@ typedef struct
     char *body; // FIXME
 } HTTPResponse;
 
-void FreeHttpResponse(HTTPResponse *);
-HTTPResponse *CreateHttpResponse();
-char *HttpResponseToString(HTTPResponse *);
+void FreeHTTPResponse(HTTPResponse *);
+HTTPResponse *CreateHTTPResponse();
+char *HTTPResponseToString(HTTPResponse *);
 
 #define ROUTER_ERROR -1
 

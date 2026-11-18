@@ -39,7 +39,7 @@ void SendResponse(HTTPResponse *resp)
 
     // <VERSION> <STATUS_CODE> <STATUS_STRING>\n<HEADERS>\n\n<BODY>
 
-    char *response_as_string = HttpResponseToString(
+    char *response_as_string = HTTPResponseToString(
         resp); // maybe send length back so don't have to compute
     if (response_as_string == NULL)
     {
@@ -67,7 +67,7 @@ void HandleRequest(Router *router, int client_socket)
     }
     else
     {
-        request = CreateParsedHttpRequest(buffer, valread);
+        request = CreateParsedHTTPRequest(buffer, valread);
         if (request == NULL || request->bail_resp_code != 0)
         {
             HandleGenericError(client_socket, request->bail_resp_code);
@@ -79,10 +79,10 @@ void HandleRequest(Router *router, int client_socket)
             if (router != NULL)
             {
                 Log(TRACE, "Router is not NULL");
-                response = CreateHttpResponse();
+                response = CreateHTTPResponse();
                 if (response == NULL)
                 {
-                    Log(ERROR, "cannot allocate memory for HttpResponse\n");
+                    Log(ERROR, "cannot allocate memory for HTTPResponse\n");
                     HandleGenericError(client_socket, HTTPBadGateway);
                 }
                 else
@@ -119,7 +119,7 @@ void HandleRequest(Router *router, int client_socket)
                         break;
                     case HTTPFAKE:
                     default:
-                        Log(INFO, "HttpFAKE\n");
+                        Log(INFO, "HTTPFAKE\n");
                         break;
                     }
                     if (!router_found)
@@ -136,7 +136,7 @@ void HandleRequest(Router *router, int client_socket)
                     {
                         // We only know about path/route params after we have
                         // identified the route We cannot parse this
-                        // CreateParsedHttpRequest because there isn't enough
+                        // CreateParsedHTTPRequest because there isn't enough
                         // information
                         // if (route->params != NULL)
                         // {
@@ -147,14 +147,14 @@ void HandleRequest(Router *router, int client_socket)
                             request, response); // all handler functions should
                                                 // read the request object and
                                                 // modify the respone obj
-                        // handler should use HttpResponseSend();
+                        // handler should use HTTPResponseSend();
                     }
                 }
             }
         }
     }
-    FreeHttpRequest(request);
-    FreeHttpResponse(response);
+    FreeHTTPRequest(request);
+    FreeHTTPResponse(response);
     close(client_socket);
 }
 

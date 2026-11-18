@@ -198,10 +198,10 @@ char * HTTPMethodToStr(enum HTTPMethod)
 
 ---
 
-### HttpStrToMethod
+### HTTPStrToMethod
 
 ```cpp
-enum HTTPMethod HttpStrToMethod(char *)
+enum HTTPMethod HTTPStrToMethod(char *)
 ```
 
 ---
@@ -214,50 +214,50 @@ enum HTTPMethod ParseRequestMethod(char *, size_t)
 
 ---
 
-### CreateParsedHttpRequest
+### CreateParsedHTTPRequest
 
 ```cpp
-HTTPRequest * CreateParsedHttpRequest(char *, size_t)
+HTTPRequest * CreateParsedHTTPRequest(char *, size_t)
 ```
 
 ---
 
-### FreeHttpRequest
+### FreeHTTPRequest
 
 ```cpp
-void FreeHttpRequest(HTTPRequest *)
+void FreeHTTPRequest(HTTPRequest *)
 ```
 
 ---
 
-### PrintHttpRequest
+### PrintHTTPRequest
 
 ```cpp
-void PrintHttpRequest(HTTPRequest *)
+void PrintHTTPRequest(HTTPRequest *)
 ```
 
 ---
 
-### FreeHttpResponse
+### FreeHTTPResponse
 
 ```cpp
-void FreeHttpResponse(HTTPResponse *)
+void FreeHTTPResponse(HTTPResponse *)
 ```
 
 ---
 
-### CreateHttpResponse
+### CreateHTTPResponse
 
 ```cpp
-HTTPResponse * CreateHttpResponse()
+HTTPResponse * CreateHTTPResponse()
 ```
 
 ---
 
-### HttpResponseToString
+### HTTPResponseToString
 
 ```cpp
-char * HttpResponseToString(HTTPResponse *)
+char * HTTPResponseToString(HTTPResponse *)
 ```
 
 ---

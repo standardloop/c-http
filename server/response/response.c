@@ -60,7 +60,7 @@ char *generateResponseDate()
 //     return NULL;
 // }
 
-void FreeHttpResponse(HTTPResponse *response)
+void FreeHTTPResponse(HTTPResponse *response)
 {
     if (response != NULL)
     {
@@ -73,7 +73,7 @@ void FreeHttpResponse(HTTPResponse *response)
     }
 }
 
-HTTPResponse *CreateHttpResponse()
+HTTPResponse *CreateHTTPResponse()
 {
     HTTPResponse *response = malloc(sizeof(HTTPResponse));
     if (response == NULL)
@@ -93,7 +93,7 @@ HTTPResponse *CreateHttpResponse()
     return response;
 }
 
-char *HttpResponseToString(HTTPResponse *resp)
+char *HTTPResponseToString(HTTPResponse *resp)
 {
 
     // "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 6\n\nHello!";
