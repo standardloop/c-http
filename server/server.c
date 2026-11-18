@@ -96,7 +96,7 @@ HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
     return http_server;
 }
 
-void HTTPServerStart(HTTPServer *http_server)
+int HTTPServerStart(HTTPServer *http_server)
 {
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
@@ -107,31 +107,32 @@ void HTTPServerStart(HTTPServer *http_server)
     if (sigaction(SIGINT, &sa, NULL) == -1)
     {
         Log(FATAL, "sigaction SIGINT fail");
-        return;
+        return 1;
     }
     if (sigaction(SIGTERM, &sa, NULL) == -1)
     {
         Log(FATAL, "sigaction SIGTERM fail");
-        return;
+        return 1;
     }
 
     int client_socket;
-    Scheduler *scheduler = InitScheduler(FIFO, http_server->queue_buffer_size);
+    Scheduler *scheduler = SchedulerInit(FIFO, http_server->queue_buffer_size);
     if (scheduler == NULL)
     {
         Log(FATAL, "[5XX]: Couldn't allocate memory to scheduler");
     }
     Log(TRACE, "Starting scheduler");
 
-    ThreadPool *thread_pool = InitThreadPool(http_server->num_threads);
+    ThreadPool *thread_pool = ThreadPoolInit(http_server->num_threads);
     if (thread_pool == NULL)
     {
         Log(FATAL, "[5XX]: Couldn't allocate memory to thread_pool\n");
     }
-    StartThreads(http_server->router, scheduler, thread_pool);
+    ThreadsStart(http_server->router, scheduler, thread_pool);
     Log(TRACE, "Starting threads");
     Log(INFO, "vist http://localhost:%d", ntohs(http_server->address.sin_port));
 
+    // server loop
     while (global_cerver_running)
     {
         client_socket = accept(http_server->server_fd,
@@ -158,15 +159,17 @@ void HTTPServerStart(HTTPServer *http_server)
             ScheduleRequestToBeHandled(scheduler, thread_pool, client_socket);
         }
     }
+
     // Loop above only breaks out from signals
     Log(ERROR, "Shutting Down...");
     // close(client_socket);
     CompleteAlreadyScheduledRequests(scheduler, thread_pool);
-    ShutdownThreadPool(thread_pool);
-    FreeThreadPool(thread_pool);
-    FreeScheduler(scheduler);
+    ThreadPoolShutdown(thread_pool);
+    ThreadPoolFree(thread_pool);
+    SchedulerFree(scheduler);
     HTTPServerFree(http_server);
     Log(ERROR, "bye bye...");
+    return 1;
 }
 
 // WIP

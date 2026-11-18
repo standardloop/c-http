@@ -59,6 +59,8 @@ tasks:
       - c:dependencies:testing
     cmds:
       - task: c:test:build
+    generates:
+      - test
 
   test:run:
     desc: "Runs the test program."

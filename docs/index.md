@@ -329,47 +329,47 @@ void HTTPServerFree(HTTPServer *)
 ### HTTPServerStart
 
 ```cpp
-void HTTPServerStart(HTTPServer *)
+int HTTPServerStart(HTTPServer *)
 ```
 
 ---
 
-### InitThreadPool
+### ThreadPoolInit
 
 ```cpp
-ThreadPool * InitThreadPool(int)
+ThreadPool * ThreadPoolInit(int)
 ```
 
 ---
 
-### ShutdownThreadPool
+### ThreadPoolShutdown
 
 ```cpp
-void ShutdownThreadPool(ThreadPool * thread_pool)
+void ThreadPoolShutdown(ThreadPool * thread_pool)
 ```
 
 ---
 
-### FreeThreadPool
+### ThreadPoolFree
 
 ```cpp
-void FreeThreadPool(ThreadPool * thread_pool)
+void ThreadPoolFree(ThreadPool * thread_pool)
 ```
 
 ---
 
-### StartThreads
+### ThreadsStart
 
 ```cpp
-void StartThreads(Router * router, Scheduler *, ThreadPool *)
+void ThreadsStart(Router * router, Scheduler *, ThreadPool *)
 ```
 
 ---
 
-### InitScheduler
+### SchedulerInit
 
 ```cpp
-Scheduler * InitScheduler(enum ThreadPolicy, int)
+Scheduler * SchedulerInit(enum ThreadPolicy, int)
 ```
 
 ---
@@ -398,10 +398,10 @@ int AcceptRequest(Scheduler *, ThreadPool *)
 
 ---
 
-### FreeScheduler
+### SchedulerFree
 
 ```cpp
-void FreeScheduler(Scheduler *)
+void SchedulerFree(Scheduler *)
 ```
 
 ---
@@ -442,6 +442,40 @@ void HandleStaticPath(int client_socket, char * path)
 
 ```cpp
 void SendResponse(HTTPResponse *)
+```
+
+## Variables
+
+---
+
+### BAD_GATEWAY_STRING
+
+```cpp
+const char * BAD_GATEWAY_STRING
+```
+
+---
+
+### NOT_FOUND_STRING
+
+```cpp
+const char * NOT_FOUND_STRING
+```
+
+---
+
+### BAD_REQUEST_STRING
+
+```cpp
+const char * BAD_REQUEST_STRING
+```
+
+---
+
+### METHOD_NOT_SUPP_STRING
+
+```cpp
+const char * METHOD_NOT_SUPP_STRING
 ```
 
 ## Route

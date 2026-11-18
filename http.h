@@ -9,6 +9,11 @@
 #define MAX_LINE_LENGTH 50
 #define ERROR_SIZE_T 0
 
+extern const char *BAD_GATEWAY_STRING;
+extern const char *NOT_FOUND_STRING;
+extern const char *BAD_REQUEST_STRING;
+extern const char *METHOD_NOT_SUPP_STRING;
+
 // codes
 enum HTTPCode
 {
@@ -212,7 +217,7 @@ typedef struct
 
 HTTPServer *HTTPServerInit(int, int, int);
 void HTTPServerFree(HTTPServer *);
-void HTTPServerStart(HTTPServer *);
+int HTTPServerStart(HTTPServer *);
 
 // thread
 enum ThreadPolicy
@@ -242,15 +247,15 @@ typedef struct
 
 } ThreadPool;
 
-ThreadPool *InitThreadPool(int);
-void ShutdownThreadPool(ThreadPool *thread_pool);
-void FreeThreadPool(ThreadPool *thread_pool);
-void StartThreads(Router *router, Scheduler *, ThreadPool *);
-Scheduler *InitScheduler(enum ThreadPolicy, int);
+ThreadPool *ThreadPoolInit(int);
+void ThreadPoolShutdown(ThreadPool *thread_pool);
+void ThreadPoolFree(ThreadPool *thread_pool);
+void ThreadsStart(Router *router, Scheduler *, ThreadPool *);
+Scheduler *SchedulerInit(enum ThreadPolicy, int);
 void ScheduleRequestToBeHandled(Scheduler *, ThreadPool *, int);
 void CompleteAlreadyScheduledRequests(Scheduler *, ThreadPool *);
 int AcceptRequest(Scheduler *, ThreadPool *);
-void FreeScheduler(Scheduler *);
+void SchedulerFree(Scheduler *);
 
 typedef struct
 {

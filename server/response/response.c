@@ -4,13 +4,27 @@
 #include <time.h>
 #include <unistd.h> // write() close()
 
+#include <standardloop/collections.h>
 #include <standardloop/logger.h>
 #include <standardloop/util.h>
 
 #include "../../http.h"
 
+const char *BAD_GATEWAY_STRING =
+    "HTTP/1.1 503 Bad Gateway\nServer: c-http/v0.0.0\nContent-Type: "
+    "text/plain\nContent-Length: 3\n\n503";
+const char *NOT_FOUND_STRING =
+    "HTTP/1.1 404 Not Found\nServer: c-http/v0.0.0\nContent-Type: "
+    "text/plain\nContent-Length: 3\n\n404";
+const char *BAD_REQUEST_STRING =
+    "HTTP/1.1 400 Bad Request\nServer: c-http/v0.0.0\nContent-Type: "
+    "text/plain\nContent-Length: 3\n\n400";
+const char *METHOD_NOT_SUPP_STRING =
+    "HTTP/1.1 405 Method Not Allowed \nServer: c-http/v0.0.0\nContent-Type: "
+    "text/plain\nContent-Length: 3\n\n405";
+
 char *generateResponseDate();
-HashMap *generateDefaultResponseHeaders();
+ComplexHashMap *generateDefaultResponseHeaders();
 // char *headersToString(HashMap *);
 
 #define DATE_BUFFER_SIZE 100
@@ -30,35 +44,111 @@ char *generateResponseDate()
     return date_string;
 }
 
-//
-// HashMap *generateDefaultResponseHeaders()
-// {
-//     HashMap *response_headers = DefaultHashMapInit();
-//
-//     // Date: <day-name>, <day> <month> <year> <hour>:<minute>:<second> GMT
-//     JSONValue *date_for_header_obj = JSONValueInit(
-//         STRING_t, generateResponseDate(), QuickAllocatedString("Date"));
-//     HashMapInsert(response_headers, date_for_header_obj);
-//
-//     // Server header TODO: add flag to disable this
-//     JSONValue *server_header_obj =
-//         JSONValueInit(STRING_t, QuickAllocatedString("cerver/0.0.1 (macOS)"),
-//                       QuickAllocatedString("Server"));
-//     HashMapInsert(response_headers, server_header_obj);
-//
-//     // Content-Type: text/plain FIXME: HARDCODED
-//     JSONValue *content_header_obj =
-//         JSONValueInit(STRING_t, QuickAllocatedString("text/plain"),
-//                       QuickAllocatedString("Content-Type"));
-//     HashMapInsert(response_headers, content_header_obj);
-//
-//     return response_headers;
-// }
+// TODO: null checks
+ComplexHashMap *generateDefaultResponseHeaders()
+{
+    ComplexHashMap *response_headers = ComplexHashMapInitDefault();
+    Item *key = NULL;
+    Item *value = NULL;
 
-// char *headersToString(HashMap *headers)
-// {
-//     return NULL;
-// }
+    // Date: <day-name>, <day> <month> <year> <hour>:<minute>:<second> GMT
+    key = ItemInit(QuickAllocatedString("Date"), &SL_COLLECTIONS_TYPE_STRING,
+                   &ItemValueStringOperations);
+    value = ItemInit(generateResponseDate(), &SL_COLLECTIONS_TYPE_STRING,
+                     &ItemValueStringOperations);
+    ComplexHashMapInsert(response_headers, key, value);
+
+    // Server header TODO: add flag to disable this
+    key = ItemInit(QuickAllocatedString("Sever"), &SL_COLLECTIONS_TYPE_STRING,
+                   &ItemValueStringOperations);
+    value = ItemInit(QuickAllocatedString("cerver/0.0.1 (macOS)"),
+                     &SL_COLLECTIONS_TYPE_STRING, &ItemValueStringOperations);
+    ComplexHashMapInsert(response_headers, key, value);
+
+    // Content-Type: text/plain FIXME: HARDCODED
+    key = ItemInit(QuickAllocatedString("Content-Type"),
+                   &SL_COLLECTIONS_TYPE_STRING, &ItemValueStringOperations);
+    value = ItemInit(QuickAllocatedString("text/plain"),
+                     &SL_COLLECTIONS_TYPE_STRING, &ItemValueStringOperations);
+    ComplexHashMapInsert(response_headers, key, value);
+
+    return response_headers;
+}
+
+// hmm
+char *headersToString(ComplexHashMap *map)
+{
+    if (map == NULL)
+    {
+        // errno = EINVAL;
+        return NULL;
+    }
+    size_t obj_as_string_size = 1; // "\0"
+    char *obj_as_string = malloc(sizeof(char) * obj_as_string_size);
+    if (obj_as_string == NULL)
+    {
+        return NULL;
+    }
+    obj_as_string[0] = NULL_CHAR;
+
+    size_t chars_written = 0;
+
+    u_int64_t entry_count = 0;
+    for (u_int64_t i = 0; i < ((ComplexHashMap *)map)->capacity; i++)
+    {
+        ComplexHashMapItem *map_entry = ((ComplexHashMap *)map)->entries[i];
+        bool needs_newline = false;
+
+        while (map_entry != NULL)
+        {
+            char *entry_key = ItemToString(map_entry->key);
+            size_t duplicated_key_size = strlen(entry_key);
+            char *duplicated_key =
+                strdup(entry_key); // or PutQuotesAroundString?
+
+            // duplicated_key_size += 2;
+
+            char *entry_value = ItemToString(map_entry->value);
+            size_t entry_value_len = strlen(entry_value);
+            if ((map_entry->next == NULL &&
+                 entry_count < ((ComplexHashMap *)map)->size - 1) ||
+                map_entry->next != NULL)
+            {
+                needs_newline = true;
+            }
+
+            obj_as_string_size += duplicated_key_size;
+            obj_as_string_size++; // ':'
+            obj_as_string_size += entry_value_len;
+            obj_as_string_size += needs_newline;
+
+            obj_as_string = realloc(obj_as_string, obj_as_string_size);
+
+            CopyStringCanary(obj_as_string, duplicated_key, chars_written);
+            chars_written += duplicated_key_size;
+            CopyStringCanary(obj_as_string, ":", chars_written);
+            chars_written++;
+            CopyStringCanary(obj_as_string, entry_value, chars_written);
+            chars_written += entry_value_len;
+            if (needs_newline)
+            {
+                CopyStringCanary(obj_as_string, "\n", chars_written);
+                chars_written++;
+            }
+            free(duplicated_key);
+            free(entry_value);
+            if (map_entry->next == NULL)
+            {
+                entry_count++;
+            }
+            needs_newline = false;
+            map_entry = map_entry->next;
+        }
+    }
+
+    obj_as_string[obj_as_string_size - 1] = NULL_CHAR;
+    return obj_as_string;
+}
 
 void FreeHTTPResponse(HTTPResponse *response)
 {

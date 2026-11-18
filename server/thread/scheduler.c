@@ -14,13 +14,12 @@ static int deQueueRequest(Scheduler *);
 static bool isSchedulerFull(Scheduler *);
 static bool isSchedulerEmpty(Scheduler *);
 
-Scheduler *InitScheduler(enum ThreadPolicy policy, int buffer_size)
+Scheduler *SchedulerInit(enum ThreadPolicy policy, int buffer_size)
 {
-    // Log(INFO, "starting InitScheduler!\n");
     Scheduler *scheduler = (Scheduler *)malloc(sizeof(Scheduler));
     if (scheduler == NULL)
     {
-        Log(FATAL, "cannot InitScheduler\n");
+        Log(FATAL, "cannot SchedulerInit\n");
         return NULL;
     }
     scheduler->policy = policy;
@@ -70,7 +69,6 @@ static int deQueueRequest(Scheduler *scheduler)
 
 static bool isSchedulerFull(Scheduler *scheduler)
 {
-    // Maybe get if larger for some reason?
     return scheduler->curr_size == scheduler->buffer_size;
 }
 
@@ -176,9 +174,9 @@ void CompleteAlreadyScheduledRequests(Scheduler *scheduler, ThreadPool *workers)
     //  }
 }
 
-void FreeScheduler(Scheduler *scheduler)
+void SchedulerFree(Scheduler *scheduler)
 {
-    Log(ERROR, "FreeScheduler");
+    Log(ERROR, "SchedulerFree");
     if (scheduler->buffer != NULL)
     {
         QueueFree(scheduler->buffer);

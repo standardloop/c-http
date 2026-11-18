@@ -6,7 +6,7 @@
 
 #include "../../http.h"
 
-ThreadPool *InitThreadPool(int num_threads)
+ThreadPool *ThreadPoolInit(int num_threads)
 {
     ThreadPool *workers = malloc(sizeof(ThreadPool));
     if (workers == NULL)
@@ -36,7 +36,7 @@ ThreadPool *InitThreadPool(int num_threads)
     return workers;
 }
 
-void StartThreads(Router *router, Scheduler *scheduler, ThreadPool *workers)
+void ThreadsStart(Router *router, Scheduler *scheduler, ThreadPool *workers)
 {
     for (int i = 0; i < workers->num_threads; i++)
     {
@@ -62,7 +62,7 @@ void StartThreads(Router *router, Scheduler *scheduler, ThreadPool *workers)
     }
 }
 
-void ShutdownThreadPool(ThreadPool *thread_pool)
+void ThreadPoolShutdown(ThreadPool *thread_pool)
 {
     if (thread_pool != NULL)
     {
@@ -81,9 +81,9 @@ void ShutdownThreadPool(ThreadPool *thread_pool)
 }
 
 // FIXME mutex?
-void FreeThreadPool(ThreadPool *thread_pool)
+void ThreadPoolFree(ThreadPool *thread_pool)
 {
-    Log(ERROR, "FreeThreadPool");
+    Log(ERROR, "ThreadPoolFree");
     if (thread_pool->pool != NULL)
     {
         free(thread_pool->pool);
