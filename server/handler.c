@@ -142,7 +142,7 @@ void HandleRequest(Router *router, int client_socket)
             }
         }
     }
-    FreeHTTPRequest(request);
+    HTTPRequestFree(request);
     FreeHTTPResponse(response);
     close(client_socket);
 }

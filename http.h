@@ -137,8 +137,8 @@ typedef struct
 
 extern HTTPRequest *CreateParsedHTTPRequest(char *, size_t);
 
-extern void FreeHTTPRequest(HTTPRequest *);
-extern void PrintHTTPRequest(HTTPRequest *);
+extern void HTTPRequestFree(HTTPRequest *);
+extern void HTTPRequestPrint(HTTPRequest *);
 
 typedef struct
 {

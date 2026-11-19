@@ -222,18 +222,18 @@ HTTPRequest * CreateParsedHTTPRequest(char *, size_t)
 
 ---
 
-### FreeHTTPRequest
+### HTTPRequestFree
 
 ```cpp
-void FreeHTTPRequest(HTTPRequest *)
+void HTTPRequestFree(HTTPRequest *)
 ```
 
 ---
 
-### PrintHTTPRequest
+### HTTPRequestPrint
 
 ```cpp
-void PrintHTTPRequest(HTTPRequest *)
+void HTTPRequestPrint(HTTPRequest *)
 ```
 
 ---

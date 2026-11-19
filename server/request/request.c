@@ -72,10 +72,12 @@ HTTPRequest *CreateParsedHTTPRequest(char *buffer, size_t buffer_size)
         return NULL;
     }
 
+    HTTPRequestPrint(request);
+
     return request;
 }
 
-void FreeHTTPRequest(HTTPRequest *request)
+void HTTPRequestFree(HTTPRequest *request)
 {
     if (request != NULL)
     {
@@ -114,35 +116,33 @@ void FreeHTTPRequest(HTTPRequest *request)
 }
 
 // FIXME user logger here
-void PrintHTTPRequest(HTTPRequest *request)
+void HTTPRequestPrint(HTTPRequest *request)
 {
     if (request->method != HTTPFAKE)
     {
-        printf("[DEBUG][METHOD]: %s\n", HTTPMethodToStr(request->method));
+        Log(DEBUG, "[METHOD]: %s", HTTPMethodToStr(request->method));
     }
     if (request->host != NULL)
     {
-        printf("[DEBUG][HOST]: %s\n", request->host);
+        Log(DEBUG, "[HOST]: %s", request->host);
     }
     if (request->port != 0)
     {
-        printf("[DEBUG][PORT]: %d\n", request->port);
+        Log(DEBUG, "[PORT]: %d", request->port);
     }
     if (request->path != NULL)
     {
-        printf("[DEBUG][PATH]: %s\n", request->path);
+        Log(DEBUG, "[PATH]: %s", request->path);
     }
     if (request->query_params != NULL)
     {
-        printf("[DEBUG][QUERY_PARAMS]: ");
+        Log(DEBUG, "[QUERY_PARAMS]: ");
         // PrintHashMap(request->query_params);
-        printf("\n");
     }
     if (request->headers != NULL)
     {
-        printf("[DEBUG][HEADERS]: ");
+        Log(DEBUG, "[HEADERS]: ");
         // PrintHashMap(request->headers);
-        printf("\n");
     }
     // if (request->body != NULL)
     // {
