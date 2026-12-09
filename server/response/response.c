@@ -24,8 +24,7 @@ const char *METHOD_NOT_SUPP_STRING =
     "text/plain\nContent-Length: 3\n\n405";
 
 static char *generateResponseDate();
-static ComplexHashMap *generateDefaultResponseHeaders();
-static char *headersToString(ComplexHashMap *);
+static HashMap *generateDefaultResponseHeaders();
 
 #define DATE_BUFFER_SIZE 100
 
@@ -45,109 +44,29 @@ static char *generateResponseDate()
 }
 
 // TODO: null checks
-static ComplexHashMap *generateDefaultResponseHeaders()
+static HashMap *generateDefaultResponseHeaders()
 {
-    ComplexHashMap *response_headers = ComplexHashMapInitDefault();
-    Item *key = NULL;
+    HashMap *response_headers = HashMapInitDefault();
     Item *value = NULL;
 
     // Date: <day-name>, <day> <month> <year> <hour>:<minute>:<second> GMT
-    key = ItemInit(QuickAllocatedString("Date"), &SL_COLLECTIONS_TYPE_STRING,
-                   &ItemValueStringOperations);
     value = ItemInit(generateResponseDate(), &SL_COLLECTIONS_TYPE_STRING,
-                     &ItemValueStringOperations);
-    ComplexHashMapInsert(response_headers, key, value);
+                     &ITEM_VALUE_STRING_DEFAULT_OPERATIONS);
+    HashMapInsert(response_headers, "Date", value);
 
     // Server header TODO: add flag to disable this
-    key = ItemInit(QuickAllocatedString("Sever"), &SL_COLLECTIONS_TYPE_STRING,
-                   &ItemValueStringOperations);
     value = ItemInit(QuickAllocatedString("cerver/0.0.1 (macOS)"),
-                     &SL_COLLECTIONS_TYPE_STRING, &ItemValueStringOperations);
-    ComplexHashMapInsert(response_headers, key, value);
+                     &SL_COLLECTIONS_TYPE_STRING,
+                     &ITEM_VALUE_STRING_DEFAULT_OPERATIONS);
+    HashMapInsert(response_headers, "Sever", value);
 
     // Content-Type: text/plain FIXME: HARDCODED
-    key = ItemInit(QuickAllocatedString("Content-Type"),
-                   &SL_COLLECTIONS_TYPE_STRING, &ItemValueStringOperations);
     value = ItemInit(QuickAllocatedString("text/plain"),
-                     &SL_COLLECTIONS_TYPE_STRING, &ItemValueStringOperations);
-    ComplexHashMapInsert(response_headers, key, value);
+                     &SL_COLLECTIONS_TYPE_STRING,
+                     &ITEM_VALUE_STRING_DEFAULT_OPERATIONS);
+    HashMapInsert(response_headers, "Content-Type", value);
 
     return response_headers;
-}
-
-// hmm
-static char *headersToString(ComplexHashMap *map)
-{
-    if (map == NULL)
-    {
-        // errno = EINVAL;
-        return NULL;
-    }
-    size_t obj_as_string_size = 1; // "\0"
-    char *obj_as_string = malloc(sizeof(char) * obj_as_string_size);
-    if (obj_as_string == NULL)
-    {
-        return NULL;
-    }
-    obj_as_string[0] = NULL_CHAR;
-
-    size_t chars_written = 0;
-
-    u_int64_t entry_count = 0;
-    for (u_int64_t i = 0; i < ((ComplexHashMap *)map)->capacity; i++)
-    {
-        ComplexHashMapItem *map_entry = ((ComplexHashMap *)map)->entries[i];
-        bool needs_newline = false;
-
-        while (map_entry != NULL)
-        {
-            char *entry_key = ItemToString(map_entry->key);
-            size_t duplicated_key_size = strlen(entry_key);
-            char *duplicated_key =
-                strdup(entry_key); // or PutQuotesAroundString?
-
-            // duplicated_key_size += 2;
-
-            char *entry_value = ItemToString(map_entry->value);
-            size_t entry_value_len = strlen(entry_value);
-            if ((map_entry->next == NULL &&
-                 entry_count < ((ComplexHashMap *)map)->size - 1) ||
-                map_entry->next != NULL)
-            {
-                needs_newline = true;
-            }
-
-            obj_as_string_size += duplicated_key_size;
-            obj_as_string_size++; // ':'
-            obj_as_string_size += entry_value_len;
-            obj_as_string_size += needs_newline;
-
-            obj_as_string = realloc(obj_as_string, obj_as_string_size);
-
-            CopyStringCanary(obj_as_string, duplicated_key, chars_written);
-            chars_written += duplicated_key_size;
-            CopyStringCanary(obj_as_string, ":", chars_written);
-            chars_written++;
-            CopyStringCanary(obj_as_string, entry_value, chars_written);
-            chars_written += entry_value_len;
-            if (needs_newline)
-            {
-                CopyStringCanary(obj_as_string, "\n", chars_written);
-                chars_written++;
-            }
-            free(duplicated_key);
-            free(entry_value);
-            if (map_entry->next == NULL)
-            {
-                entry_count++;
-            }
-            needs_newline = false;
-            map_entry = map_entry->next;
-        }
-    }
-
-    obj_as_string[obj_as_string_size - 1] = NULL_CHAR;
-    return obj_as_string;
 }
 
 extern void FreeHTTPResponse(HTTPResponse *response)
@@ -252,7 +171,7 @@ extern char *HTTPResponseToString(HTTPResponse *resp)
     chars_written++;
 
     // Headers
-    char *headers_as_string = headersToString(resp->headers);
+    char *headers_as_string = HashMapToString(resp->headers);
     if (headers_as_string == NULL)
     {
         free(resp_as_string);

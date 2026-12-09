@@ -145,7 +145,7 @@ typedef struct
     int client_socket;
     char *version; // 1.1
     enum HTTPCode response_code;
-    ComplexHashMap *headers;
+    HashMap *headers;
     char *body; // FIXME
 } HTTPResponse;
 

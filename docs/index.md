@@ -1044,13 +1044,13 @@ struct HTTPResponse
 
 ### Public Attributes
 
-| Return             | Name                                | Description |
-| ------------------ | ----------------------------------- | ----------- |
-| `int`              | [`client_socket`](#client_socket-1) |             |
-| `char *`           | [`version`](#version-1)             |             |
-| `enum HTTPCode`    | [`response_code`](#response_code)   |             |
-| `ComplexHashMap *` | [`headers`](#headers-1)             |             |
-| `char *`           | [`body`](#body)                     |             |
+| Return          | Name                                | Description |
+| --------------- | ----------------------------------- | ----------- |
+| `int`           | [`client_socket`](#client_socket-1) |             |
+| `char *`        | [`version`](#version-1)             |             |
+| `enum HTTPCode` | [`response_code`](#response_code)   |             |
+| `HashMap *`     | [`headers`](#headers-1)             |             |
+| `char *`        | [`body`](#body)                     |             |
 
 ---
 
@@ -1081,7 +1081,7 @@ enum HTTPCode response_code
 #### headers
 
 ```cpp
-ComplexHashMap * headers
+HashMap * headers
 ```
 
 ---

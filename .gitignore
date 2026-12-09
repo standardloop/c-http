@@ -64,3 +64,4 @@ compile_commands.json
 doxygen/
 *.zip
 *.dylib
+compile_commands.json

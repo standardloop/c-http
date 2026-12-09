@@ -14,13 +14,13 @@
 
 #include "../http.h"
 
-volatile sig_atomic_t global_cerver_running = true;
+volatile sig_atomic_t GLOBAL_CERVER_RUNNING = true;
 
-void httpServerSigHandler(int);
+static void httpServerSigHandler(int);
 
 // NOTE: SIGKILL cannot be trapped
 // TODO: Log is not safe inside this function
-void httpServerSigHandler(int signum)
+static void httpServerSigHandler(int signum)
 {
     switch (signum)
     {
@@ -33,7 +33,7 @@ void httpServerSigHandler(int signum)
     default:
         break;
     }
-    global_cerver_running = false;
+    GLOBAL_CERVER_RUNNING = false;
 }
 
 HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
@@ -133,7 +133,7 @@ int HTTPServerStart(HTTPServer *http_server)
     Log(INFO, "vist http://localhost:%d", ntohs(http_server->address.sin_port));
 
     // server loop
-    while (global_cerver_running)
+    while (GLOBAL_CERVER_RUNNING)
     {
         client_socket = accept(http_server->server_fd,
                                (struct sockaddr *)&http_server->address,

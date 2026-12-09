@@ -48,7 +48,7 @@ static void scheduleRequestInQueue(Scheduler *scheduler, int client_socket)
         *client_socket_heap = client_socket;
         Item *client_socket_item =
             ItemInit(client_socket_heap, &SL_COLLECTIONS_TYPE_INT,
-                     &ItemValueIntOperations);
+                     &ITEM_VALUE_INT_DEFAULT_OPERATIONS);
         QueueEnqueue(scheduler->buffer, client_socket_item);
         scheduler->curr_size++;
     }

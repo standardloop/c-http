@@ -101,6 +101,22 @@ tasks:
     deps:
       - c:fmt
 
+  lint:
+    silent: true
+    deps:
+      - gen:compilecommands
+    cmds:
+      - task: c:lint
+
+  gen:compilecommands:
+    desc: Generates compile_commands.json
+    silent: true
+    cmds:
+      - rm -f test
+      - bear -- task test:build
+    generates:
+      - compile_commands.json
+
   docs:
     desc: "Generate docs/index.md and the task list in README.md"
     deps:

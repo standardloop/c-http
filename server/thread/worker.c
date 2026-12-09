@@ -7,14 +7,14 @@
 #include <standardloop/logger.h>
 #include <standardloop/util.h>
 
-volatile sig_atomic_t global_worker_running = true;
+volatile sig_atomic_t GLOBAL_WORKER_RUNNING = true;
 
 static void threadWorkerSigHandler(int);
 
 static void threadWorkerSigHandler(int signum)
 {
     Log(ERROR, "Worker thread: Received SIGUSR1 signal (%d).\n", signum);
-    global_worker_running = false;
+    GLOBAL_WORKER_RUNNING = false;
     // pthread_exit(NULL);
 }
 
@@ -31,7 +31,7 @@ void *ThreadWorker(void *arg)
     }
 
     ThreadArg *args = (ThreadArg *)arg;
-    while (global_worker_running)
+    while (GLOBAL_WORKER_RUNNING)
     {
         if (errno == EINTR)
         {
