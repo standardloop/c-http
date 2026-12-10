@@ -45,13 +45,13 @@ void *ThreadWorker(void *arg)
         HandleRequest(args->router, client_socket);
     }
     pthread_mutex_unlock(&args->workers->LOCK);
-    Log(ERROR, "finishing up requests in queue...");
+    Log(INFO, "finishing up requests in queue...");
     while (args->scheduler->curr_size > 0)
     {
         int client_socket = AcceptRequest(args->scheduler, args->workers);
         HandleRequest(args->router, client_socket);
     }
-    Log(ERROR, "done");
+    Log(INFO, "done...");
     // pthread_exit(NULL);
     return NULL;
 }

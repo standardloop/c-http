@@ -24,7 +24,7 @@ int main(void)
                                     .newline = true,
                                     .color = true,
                                     .display_level = true};
-    InitLogger(options);
+    LoggerInit(options);
 
     HTTPServer *server = HTTPServerInit(port, num_threads, buffer_size);
     return HTTPServerStart(server);

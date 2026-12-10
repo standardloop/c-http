@@ -14,28 +14,7 @@
 #include <standardloop/logger.h>
 #include <standardloop/util.h>
 
-// static char *locateQueryStart(char *, size_t);
-static HTTPRequest *createBlankHTTPRequest();
-
-// static char *locateQueryStart(char *buffer, size_t size)
-// {
-//     size_t char_count = 0;
-//     char *buffer_iterator = buffer;
-//     while (char_count < size && buffer_iterator != NULL &&
-//            *buffer_iterator != CARRIAGE_CHAR &&
-//            *buffer_iterator != NEWLINE_CHAR && *buffer_iterator != NULL_CHAR)
-//     {
-//         if (*buffer_iterator == QUESTION_CHAR)
-//         {
-//             return buffer_iterator;
-//         }
-//         buffer_iterator++;
-//         char_count++;
-//     }
-//     return NULL;
-// }
-
-static HTTPRequest *createBlankHTTPRequest()
+extern HTTPRequest *HTTPRequestInit()
 {
     HTTPRequest *request = malloc(sizeof(HTTPRequest));
     if (request == NULL)
@@ -53,26 +32,6 @@ static HTTPRequest *createBlankHTTPRequest()
     request->headers = NULL;
     // request->body = NULL;
     request->path_params = NULL;
-
-    return request;
-}
-
-HTTPRequest *CreateParsedHTTPRequest(char *buffer, size_t buffer_size)
-{
-    if (buffer == NULL || buffer_size == 0)
-    {
-        Log(ERROR, "[4XX]: buffer is NULL for CreateParsedHTTPRequest or "
-                   "buffer_size is 0\n");
-        return NULL;
-    }
-    HTTPRequest *request = createBlankHTTPRequest();
-    if (request == NULL)
-    {
-        Log(ERROR, "[5XX]: no memory for malloc-ing HTTPRequest\n");
-        return NULL;
-    }
-
-    HTTPRequestPrint(request);
 
     return request;
 }
@@ -115,7 +74,6 @@ void HTTPRequestFree(HTTPRequest *request)
     }
 }
 
-// FIXME user logger here
 void HTTPRequestPrint(HTTPRequest *request)
 {
     if (request->method != HTTPFAKE)

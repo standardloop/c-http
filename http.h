@@ -117,7 +117,6 @@ enum HTTPMethod
 
 extern char *HTTPMethodToStr(enum HTTPMethod);
 extern enum HTTPMethod HTTPStrToMethod(char *);
-extern enum HTTPMethod ParseRequestMethod(char *, size_t);
 
 typedef struct
 {
@@ -132,10 +131,9 @@ typedef struct
     HashMap *headers;
     // JSON *body; // for now only support JSON body
     HashMap *path_params;
-
 } HTTPRequest;
 
-extern HTTPRequest *CreateParsedHTTPRequest(char *, size_t);
+extern HTTPRequest *HTTPRequestInit();
 
 extern void HTTPRequestFree(HTTPRequest *);
 extern void HTTPRequestPrint(HTTPRequest *);
@@ -149,7 +147,7 @@ typedef struct
     char *body; // FIXME
 } HTTPResponse;
 
-extern void FreeHTTPResponse(HTTPResponse *);
+extern void HTTPResponseFree(HTTPResponse *);
 extern HTTPResponse *HTTPResponseInit();
 extern char *HTTPResponseToString(HTTPResponse *);
 
@@ -273,4 +271,32 @@ extern void HandleGenericError(int, enum HTTPCode);
 extern void HandleStaticPath(int client_socket, char *path);
 extern void SendResponse(HTTPResponse *);
 
+// parser
+
+enum HTTPRequestParserReturn
+{
+    HTTPRequestParserReturnError,
+    HTTPRequestParserReturnHungry,
+    HTTPRequestParserReturnDone,
+};
+
+enum HTTPRequestParserState
+{
+    HTTPRequestParserStateStartStream,
+    HTTPRequestParserStateMethod,
+    HTTPRequestParserStatePath,
+    HTTPRequestParserStateVersion,
+    HTTPRequestParserStateHeaders,
+    HTTPRequestParserStateEndStream,
+    HTTPRequestParserStateError,
+};
+
+typedef struct
+{
+    enum HTTPRequestParserState state;
+} HTTPRequestParser;
+
+HTTPRequestParser *HTTPRequestParserInit();
+enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser *parser,
+                                                    HTTPRequest *request);
 #endif

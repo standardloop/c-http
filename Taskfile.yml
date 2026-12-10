@@ -61,9 +61,6 @@ tasks:
       - task: c:test:build
     generates:
       - test
-    sources:
-      - "**/*.c"
-      - "**/*.h"
 
   test:run:
     desc: "Runs the test program."

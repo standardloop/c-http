@@ -14,7 +14,7 @@
 
 #include "../http.h"
 
-volatile sig_atomic_t GLOBAL_CERVER_RUNNING = true;
+volatile sig_atomic_t GLOBAL_SERVER_RUNNING = true;
 
 static void httpServerSigHandler(int);
 
@@ -33,7 +33,7 @@ static void httpServerSigHandler(int signum)
     default:
         break;
     }
-    GLOBAL_CERVER_RUNNING = false;
+    GLOBAL_SERVER_RUNNING = false;
 }
 
 HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
@@ -64,17 +64,18 @@ HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
     if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) < 0)
     {
         Log(FATAL, "Couldnt bind socket");
+        return NULL;
     }
 
     if (listen(server_fd, 10) < 0)
     {
         Log(FATAL, "couldn't listen on socket\n");
+        return NULL;
     }
-    Log(INFO, "Starting Cerver on Port %d", port);
     HTTPServer *http_server = malloc(sizeof(HTTPServer));
     if (http_server == NULL)
     {
-        Log(FATAL, "cannot allocate memory for cerver\n");
+        Log(FATAL, "cannot allocate memory for server\n");
     }
     http_server->server_fd = server_fd;
     http_server->address = address;
@@ -86,13 +87,10 @@ HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
     if (http_server->router == NULL)
     {
         free(http_server);
-        Log(FATAL, "cannot allocate memory for cerver\n");
+        Log(FATAL, "cannot allocate memory for router\n");
         return NULL;
     }
 
-    // if (router != NULL)
-    // {
-    // }
     return http_server;
 }
 
@@ -133,7 +131,7 @@ int HTTPServerStart(HTTPServer *http_server)
     Log(INFO, "vist http://localhost:%d", ntohs(http_server->address.sin_port));
 
     // server loop
-    while (GLOBAL_CERVER_RUNNING)
+    while (GLOBAL_SERVER_RUNNING)
     {
         client_socket = accept(http_server->server_fd,
                                (struct sockaddr *)&http_server->address,
@@ -169,10 +167,9 @@ int HTTPServerStart(HTTPServer *http_server)
     SchedulerFree(scheduler);
     HTTPServerFree(http_server);
     Log(ERROR, "bye bye...");
-    return 1;
+    return 0;
 }
 
-// WIP
 void HTTPServerFree(HTTPServer *http_server)
 {
     if (http_server != NULL)

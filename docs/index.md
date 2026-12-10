@@ -2,18 +2,19 @@
 
 ## Classes
 
-| Name                            | Description |
-| ------------------------------- | ----------- |
-| [`Route`](#route)               |             |
-| [`Router`](#router)             |             |
-| [`Scheduler`](#scheduler)       |             |
-| [`ThreadArg`](#threadarg)       |             |
-| [`RouteParam`](#routeparam)     |             |
-| [`RouteTable`](#routetable)     |             |
-| [`ThreadPool`](#threadpool)     |             |
-| [`HTTPServer`](#httpserver)     |             |
-| [`HTTPRequest`](#httprequest)   |             |
-| [`HTTPResponse`](#httpresponse) |             |
+| Name                                      | Description |
+| ----------------------------------------- | ----------- |
+| [`Route`](#route)                         |             |
+| [`Router`](#router)                       |             |
+| [`Scheduler`](#scheduler)                 |             |
+| [`ThreadArg`](#threadarg)                 |             |
+| [`RouteParam`](#routeparam)               |             |
+| [`RouteTable`](#routetable)               |             |
+| [`ThreadPool`](#threadpool)               |             |
+| [`HTTPServer`](#httpserver)               |             |
+| [`HTTPRequest`](#httprequest)             |             |
+| [`HTTPResponse`](#httpresponse)           |             |
+| [`HTTPRequestParser`](#httprequestparser) |             |
 
 ## Macros
 
@@ -160,6 +161,38 @@ enum ThreadPolicy
 | ------ | ----------- |
 | `FIFO` |             |
 
+---
+
+### HTTPRequestParserReturn
+
+```cpp
+enum HTTPRequestParserReturn
+```
+
+| Value                           | Description |
+| ------------------------------- | ----------- |
+| `HTTPRequestParserReturnError`  |             |
+| `HTTPRequestParserReturnHungry` |             |
+| `HTTPRequestParserReturnDone`   |             |
+
+---
+
+### HTTPRequestParserState
+
+```cpp
+enum HTTPRequestParserState
+```
+
+| Value                               | Description |
+| ----------------------------------- | ----------- |
+| `HTTPRequestParserStateStartStream` |             |
+| `HTTPRequestParserStateMethod`      |             |
+| `HTTPRequestParserStatePath`        |             |
+| `HTTPRequestParserStateVersion`     |             |
+| `HTTPRequestParserStateHeaders`     |             |
+| `HTTPRequestParserStateEndStream`   |             |
+| `HTTPRequestParserStateError`       |             |
+
 ## Typedefs
 
 ---
@@ -206,18 +239,10 @@ enum HTTPMethod HTTPStrToMethod(char *)
 
 ---
 
-### ParseRequestMethod
+### HTTPRequestInit
 
 ```cpp
-enum HTTPMethod ParseRequestMethod(char *, size_t)
-```
-
----
-
-### CreateParsedHTTPRequest
-
-```cpp
-HTTPRequest * CreateParsedHTTPRequest(char *, size_t)
+HTTPRequest * HTTPRequestInit()
 ```
 
 ---
@@ -238,10 +263,10 @@ void HTTPRequestPrint(HTTPRequest *)
 
 ---
 
-### FreeHTTPResponse
+### HTTPResponseFree
 
 ```cpp
-void FreeHTTPResponse(HTTPResponse *)
+void HTTPResponseFree(HTTPResponse *)
 ```
 
 ---
@@ -442,6 +467,22 @@ void HandleStaticPath(int client_socket, char * path)
 
 ```cpp
 void SendResponse(HTTPResponse *)
+```
+
+---
+
+### HTTPRequestParserInit
+
+```cpp
+HTTPRequestParser * HTTPRequestParserInit()
+```
+
+---
+
+### HTTPRequestParserParse
+
+```cpp
+enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser * parser, HTTPRequest * request)
 ```
 
 ## Variables
@@ -1090,4 +1131,24 @@ HashMap * headers
 
 ```cpp
 char * body
+```
+
+## HTTPRequestParser
+
+```cpp
+struct HTTPRequestParser
+```
+
+### Public Attributes
+
+| Return                        | Name              | Description |
+| ----------------------------- | ----------------- | ----------- |
+| `enum HTTPRequestParserState` | [`state`](#state) |             |
+
+---
+
+#### state
+
+```cpp
+enum HTTPRequestParserState state
 ```

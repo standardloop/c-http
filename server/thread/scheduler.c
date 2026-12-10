@@ -83,21 +83,21 @@ void ScheduleRequestToBeHandled(Scheduler *scheduler, ThreadPool *workers,
     int mutex_lock = pthread_mutex_lock(&workers->LOCK);
     if (mutex_lock != 0)
     {
-        Log(WARN, "[5XX]: ScheduleRequestToBeHandled mutex_lock\n");
+        Log(WARN, "[5XX]: ScheduleRequestToBeHandled mutex_lock");
     }
     while (isSchedulerFull(scheduler))
     {
         int cond_wait = pthread_cond_wait(&workers->FILL, &workers->LOCK);
         if (cond_wait != 0)
         {
-            Log(WARN, "[5XX]: ScheduleRequestToBeHandled cond_wait\n");
+            Log(WARN, "[5XX]: ScheduleRequestToBeHandled cond_wait");
         }
     }
     scheduleRequestInQueue(scheduler, client_socket);
     int empty_signal = pthread_cond_signal(&workers->EMPTY);
     if (empty_signal != 0)
     {
-        Log(WARN, "[5XX]: ScheduleRequestToBeHandled empty_signal\n");
+        Log(WARN, "[5XX]: ScheduleRequestToBeHandled empty_signal");
     }
     int lock_signal = pthread_mutex_unlock(&workers->LOCK);
     if (lock_signal != 0)

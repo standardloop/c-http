@@ -69,7 +69,7 @@ static HashMap *generateDefaultResponseHeaders()
     return response_headers;
 }
 
-extern void FreeHTTPResponse(HTTPResponse *response)
+extern void HTTPResponseFree(HTTPResponse *response)
 {
     if (response != NULL)
     {

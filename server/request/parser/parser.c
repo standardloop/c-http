@@ -1,6 +1,7 @@
 #include "../../../http.h"
+#include <standardloop/logger.h>
 
-char *HTTPMethodToStr(enum HTTPMethod method)
+extern char *HTTPMethodToStr(enum HTTPMethod method)
 {
     switch (method)
     {
@@ -26,4 +27,27 @@ char *HTTPMethodToStr(enum HTTPMethod method)
     default:
         return NULL;
     }
+}
+
+HTTPRequestParser *HTTPRequestParserInit()
+{
+    HTTPRequestParser *parser = malloc(sizeof(HTTPRequestParser));
+    if (parser == NULL)
+    {
+        Log(FATAL, "no memory for creating HTTPRequestParser");
+        return NULL;
+    }
+    parser->state = HTTPRequestParserStateStartStream;
+    return parser;
+}
+
+enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser *parser,
+                                                    HTTPRequest *request)
+{
+    if (parser == NULL || request == NULL)
+    {
+        return HTTPRequestParserReturnError;
+    }
+
+    return HTTPRequestParserReturnError;
 }

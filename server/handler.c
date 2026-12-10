@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <netinet/in.h> // sockaddr_in
 #include <pthread.h>
 #include <stdbool.h>
@@ -11,6 +12,7 @@
 
 #include "../http.h"
 #include <standardloop/logger.h>
+#include <standardloop/util.h>
 
 // Looks of work needed here
 void SendResponse(HTTPResponse *resp)
@@ -42,108 +44,127 @@ void SendResponse(HTTPResponse *resp)
     // (void)write(resp->client_socket, hello, strlen(hello));
 }
 
-void HandleRequest(Router *router, int client_socket)
+extern void HandleRequest(Router *router, int client_socket)
 {
-    HTTPRequest *request = NULL;
+    HTTPRequest *request = HTTPRequestInit();
     HTTPResponse *response = NULL;
     ssize_t valread;
     char buffer[BUFFER_SIZE];
-    valread = read(client_socket, buffer, sizeof(char) * BUFFER_SIZE);
-    if (valread == 0)
+    HTTPRequestParser *parser = HTTPRequestParserInit();
+
+    while (ALWAYS)
     {
-        Log(WARN, "[4XX]: Didn't read more than 0\n");
-        HandleGenericError(client_socket, HTTPBadRequest);
+        valread = read(client_socket, buffer, sizeof(char) * BUFFER_SIZE);
+        if (valread == 0)
+        {
+            Log(WARN, "[4XX]: Didn't read more than 0\n");
+            HandleGenericError(client_socket, HTTPBadRequest);
+            break;
+        }
+        enum HTTPRequestParserReturn parser_return =
+            HTTPRequestParserParse(parser, request);
+        if (parser_return == HTTPRequestParserReturnError)
+        {
+            Log(WARN, "[5XX]: parser encountered an error while parsing");
+            break;
+        }
+        else if (parser_return == HTTPRequestParserReturnDone)
+        {
+            Log(TRACE, "parser returned Done!");
+            break;
+        }
+        else if (parser_return == HTTPRequestParserReturnHungry)
+        {
+            continue;
+        }
+    }
+    if (request == NULL || request->bail_resp_code != 0)
+    {
+        HandleGenericError(client_socket, request->bail_resp_code);
     }
     else
     {
-        request = CreateParsedHTTPRequest(buffer, valread);
-        if (request == NULL || request->bail_resp_code != 0)
+        request->client_socket =
+            client_socket; // does req obj need this information?
+        if (router != NULL)
         {
-            HandleGenericError(client_socket, request->bail_resp_code);
-        }
-        else
-        {
-            request->client_socket =
-                client_socket; // does req obj need this information?
-            if (router != NULL)
+            Log(TRACE, "Router is not NULL");
+            response = HTTPResponseInit();
+            if (response == NULL)
             {
-                Log(TRACE, "Router is not NULL");
-                response = HTTPResponseInit();
-                if (response == NULL)
+                Log(ERROR, "cannot allocate memory for HTTPResponse\n");
+                HandleGenericError(client_socket, HTTPBadGateway);
+            }
+            else
+            {
+                response->client_socket = client_socket;
+                response->version = request->version;
+                Route *route = NULL;
+                bool router_found = false;
+                switch (request->method)
                 {
-                    Log(ERROR, "cannot allocate memory for HTTPResponse\n");
-                    HandleGenericError(client_socket, HTTPBadGateway);
+                // FIXME: treating HEAD and GET the same
+                case HTTPHEAD:
+                case HTTPGET:
+                    if (router->get_table != NULL)
+                    {
+                        router_found = true;
+                        route =
+                            GetRouteFromTable(router->get_table, request->path);
+                    }
+                    break;
+                case HTTPOPTIONS:
+                    break;
+                case HTTPPOST:
+                    break;
+                case HTTPPUT:
+                    break;
+                case HTTPPATCH:
+                    break;
+                case HTTPDELETE:
+                    break;
+                case HTTPCONNECT:
+                    break;
+                case HTTPTRACE:
+                    break;
+                case HTTPFAKE:
+                default:
+                    Log(INFO, "HTTPFAKE\n");
+                    break;
+                }
+                if (!router_found)
+                {
+                    Log(WARN, "405");
+                    HandleGenericError(client_socket, HTTPMethodNotAllowed);
+                }
+                else if (route == NULL)
+                {
+                    Log(WARN, "404");
+                    HandleGenericError(client_socket, HTTPNotFound);
                 }
                 else
                 {
-                    response->client_socket = client_socket;
-                    response->version = request->version;
-                    Route *route = NULL;
-                    bool router_found = false;
-                    switch (request->method)
-                    {
-                    // FIXME: treating HEAD and GET the same
-                    case HTTPHEAD:
-                    case HTTPGET:
-                        if (router->get_table != NULL)
-                        {
-                            router_found = true;
-                            route = GetRouteFromTable(router->get_table,
-                                                      request->path);
-                        }
-                        break;
-                    case HTTPOPTIONS:
-                        break;
-                    case HTTPPOST:
-                        break;
-                    case HTTPPUT:
-                        break;
-                    case HTTPPATCH:
-                        break;
-                    case HTTPDELETE:
-                        break;
-                    case HTTPCONNECT:
-                        break;
-                    case HTTPTRACE:
-                        break;
-                    case HTTPFAKE:
-                    default:
-                        Log(INFO, "HTTPFAKE\n");
-                        break;
-                    }
-                    if (!router_found)
-                    {
-                        Log(WARN, "405");
-                        HandleGenericError(client_socket, HTTPMethodNotAllowed);
-                    }
-                    else if (route == NULL)
-                    {
-                        Log(WARN, "404");
-                        HandleGenericError(client_socket, HTTPNotFound);
-                    }
-                    else
-                    {
-                        // We only know about path/route params after we have
-                        // identified the route We cannot parse this
-                        // CreateParsedHTTPRequest because there isn't enough
-                        // information
-                        // if (route->params != NULL)
-                        // {
-                        //     request->path_params =
-                        //         ParsePathParams(route->params);
-                        // }
-                        route->handler(
-                            request, response); // all handler functions should
-                                                // read the request object and
-                                                // modify the respone obj
-                        // handler should use HTTPResponseSend();
-                    }
+                    // We only know about path/route params after we have
+                    // identified the route We cannot parse this
+                    // CreateParsedHTTPRequest because there isn't enough
+                    // information
+                    // if (route->params != NULL)
+                    // {
+                    //     request->path_params =
+                    //         ParsePathParams(route->params);
+                    // }
+                    route->handler(request,
+                                   response); // all handler functions should
+                                              // read the request object and
+                                              // modify the respone obj
+                    // handler should use HTTPResponseSend();
                 }
             }
         }
     }
+
     HTTPRequestFree(request);
-    FreeHTTPResponse(response);
+    HTTPResponseFree(response);
     close(client_socket);
 }
 
