@@ -3,7 +3,23 @@
 #include <assert.h>
 #include <standardloop/dynstring.h>
 #include <standardloop/logger.h>
+#include <stddef.h>
 #include <stdio.h>
+
+static void httpRequestParserResetHolder(HTTPRequestParser *parser)
+{
+    parser->hold = 0;
+    parser->hold_cursor = 0;
+}
+
+static void maintainHTTPRequestParserState(HTTPRequestParser *parser,
+                                           enum HTTPRequestParserState state)
+{
+    // if we are maintaining state it means that we need to fill the buffer from
+    // the beginning so we need to reset the cursor to 0
+    parser->buffer_cursor = 0;
+    parser->state = state;
+}
 
 [[maybe_unused]] static void printchar(unsigned char c)
 {
@@ -126,11 +142,76 @@ HTTPRequestParser *HTTPRequestParserInit()
     return parser;
 }
 
-// this function is useless but serves as documenation
-static void maintainHTTPRequestParserState(HTTPRequestParser *parser,
-                                           enum HTTPRequestParserState state)
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
+                                    HTTPRequest *request, char *buffer,
+                                    size_t buffer_len)
 {
-    parser->state = state;
+    assert(parser->state == HTTPRequestParserStateVersion);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    size_t i = parser->buffer_cursor;
+    Log(DEBUG, "i: %d", (int)i);
+
+    DynString *version = NULL;
+    size_t version_cursor;
+    if (parser->hold != NULL)
+    {
+        version = parser->hold;
+        parser->hold = NULL;
+        version_cursor = parser->hold_cursor;
+    }
+    else
+    {
+        version = DynStringDefaultInit();
+        version_cursor = 0;
+        if (version == NULL)
+        {
+            return HTTPRequestParserReturnError;
+        }
+        assert(buffer[i] == SPACE_CHAR);
+        i++;
+    }
+
+    while (ALWAYS)
+    {
+        if (buffer[i] == NULL_CHAR)
+        {
+            Log(FATAL, "TODO");
+        }
+        else if (i == buffer_len - 1)
+        {
+            maintainHTTPRequestParserState(parser,
+                                           HTTPRequestParserStateVersion);
+            parser->hold = version;
+            parser->hold_cursor = version_cursor;
+            // save dynstring
+            // Log(FATAL, "TODO");
+            return HTTPRequestParserReturnHungry;
+        }
+        else if (buffer[i] == SPACE_CHAR)
+        {
+            Log(TRACE, "found space character after suspected version");
+            DynStringPrint(version);
+            // Log(FATAL, "TODO");
+            request->path = DynStringToCString(version);
+            free(version); // only free the dynstring not the string inside it
+            parser->buffer_cursor = i;
+            // Log(FATAL, "TODO");
+            parser->state = HTTPRequestParserStateVersion;
+            httpRequestParserResetHolder(parser);
+            return HTTPRequestParserReturnError;
+            // return handleHTTPRequestParserStateHeaders(parser, request,
+            // buffer,
+            //                                            buffer_len);
+        }
+        DynStringAddCharAt(version, version_cursor, buffer[i]);
+        i++;
+        version_cursor++;
+    }
+    return HTTPRequestParserReturnError;
 }
 
 static enum HTTPRequestParserReturn
@@ -143,16 +224,29 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
     {
         return HTTPRequestParserReturnError;
     }
-    DynString *path = DynStringDefaultInit();
-    if (path == NULL)
-    {
-        return HTTPRequestParserReturnError;
-    }
-
     size_t i = parser->buffer_cursor;
     Log(DEBUG, "i: %d", (int)i);
-    assert(buffer[i] == SPACE_CHAR);
-    i++;
+
+    DynString *path = NULL;
+    size_t path_cursor;
+    if (parser->hold != NULL)
+    {
+        path = parser->hold;
+        parser->hold = NULL;
+        path_cursor = parser->hold_cursor;
+    }
+    else
+    {
+        path = DynStringDefaultInit();
+        path_cursor = 0;
+        if (path == NULL)
+        {
+            return HTTPRequestParserReturnError;
+        }
+        assert(buffer[i] == SPACE_CHAR);
+        i++;
+    }
+
     while (ALWAYS)
     {
         if (buffer[i] == NULL_CHAR)
@@ -163,6 +257,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         {
             maintainHTTPRequestParserState(parser, HTTPRequestParserStatePath);
             parser->hold = path;
+            parser->hold_cursor = path_cursor;
             // save dynstring
             // Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
@@ -170,19 +265,21 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         else if (buffer[i] == SPACE_CHAR)
         {
             Log(TRACE, "found space character after suspected path");
+            DynStringPrint(path);
+            // Log(FATAL, "TODO");
             request->path = DynStringToCString(path);
             free(path); // only free the dynstring not the string inside it
             parser->buffer_cursor = i;
             // Log(FATAL, "TODO");
             parser->state = HTTPRequestParserStateVersion;
-            // return handleHTTPRequestParserStatePath(parser, request, buffer,
-            //                                         buffer_len);
-            return HTTPRequestParserReturnError;
+            httpRequestParserResetHolder(parser);
+            return handleHTTPRequestParserStateVersion(parser, request, buffer,
+                                                       buffer_len);
         }
-        DynStringAddCharAt(path, i, buffer[i]);
+        DynStringAddCharAt(path, path_cursor, buffer[i]);
         i++;
+        path_cursor++;
     }
-
     return HTTPRequestParserReturnError;
 }
 
@@ -214,6 +311,7 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
             maintainHTTPRequestParserState(parser,
                                            HTTPRequestParserStateMethod);
             // save dynstring
+            Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
         }
         else if (buffer[i] == SPACE_CHAR)
@@ -230,6 +328,7 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
             DynStringFree(method);
             // Log(FATAL, "TODO");
             parser->state = HTTPRequestParserStatePath;
+            httpRequestParserResetHolder(parser);
             return handleHTTPRequestParserStatePath(parser, request, buffer,
                                                     buffer_len);
         }
@@ -250,8 +349,6 @@ handleHTTPRequestParserStateStartStream(HTTPRequestParser *parser,
     {
         return HTTPRequestParserReturnError;
     }
-    printBuffer(buffer, buffer_len);
-    fflush(stdout);
     // return HTTPRequestParserReturnError;
 
     parser->state = HTTPRequestParserStateMethod;
@@ -267,7 +364,9 @@ HTTPRequestParserParse(HTTPRequestParser *parser, HTTPRequest *request,
     {
         return HTTPRequestParserReturnError;
     }
-    parser->buffer_cursor = 0;
+    printBuffer(buffer, buffer_len);
+    fflush(stdout);
+
     if (parser->state == HTTPRequestParserStateStartStream)
     {
         return handleHTTPRequestParserStateStartStream(parser, request, buffer,
