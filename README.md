@@ -34,6 +34,8 @@ task: Available tasks for this project:
 * gen:compilecommands   Generates compile_commands.json
 * docs                  Generate docs/index.md and the task list in README.md
 * test:leaks            Run macOS leaks on the test program.
+* curl:simple
+* curl:large-path
 ```
 
 <!-- TASKS_END -->

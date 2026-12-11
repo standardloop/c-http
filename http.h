@@ -287,7 +287,8 @@ enum HTTPRequestParserState
     HTTPRequestParserStateMethod,
     HTTPRequestParserStatePath,
     HTTPRequestParserStateVersion,
-    HTTPRequestParserStateHeaders,
+    HTTPRequestParserStateHeaderKey,
+    HTTPRequestParserStateHeaderValue,
     HTTPRequestParserStateBody,
     HTTPRequestParserStateEndStream,
     HTTPRequestParserStateError,
@@ -299,6 +300,7 @@ typedef struct
     size_t buffer_cursor;
     DynString *hold;
     size_t hold_cursor;
+    char *header_key;
 } HTTPRequestParser;
 
 HTTPRequestParser *HTTPRequestParserInit();

@@ -141,3 +141,6 @@ tasks:
         leaks --atExit -- ./{{.TEST_EXECUTABLE_NAME}}
         {{range .DYLIBS}}
         rm {{.}} {{end}}
+
+  curl:simple: curl http://localhost:8080
+  curl:large-path: curl -v "http://localhost:8080/$(head -c 2000 /dev/zero | tr '\0' 'a')"

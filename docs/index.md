@@ -189,7 +189,8 @@ enum HTTPRequestParserState
 | `HTTPRequestParserStateMethod`      |             |
 | `HTTPRequestParserStatePath`        |             |
 | `HTTPRequestParserStateVersion`     |             |
-| `HTTPRequestParserStateHeaders`     |             |
+| `HTTPRequestParserStateHeaderKey`   |             |
+| `HTTPRequestParserStateHeaderValue` |             |
 | `HTTPRequestParserStateBody`        |             |
 | `HTTPRequestParserStateEndStream`   |             |
 | `HTTPRequestParserStateError`       |             |
@@ -1148,6 +1149,7 @@ struct HTTPRequestParser
 | `size_t`                      | [`buffer_cursor`](#buffer_cursor) |             |
 | `DynString *`                 | [`hold`](#hold)                   |             |
 | `size_t`                      | [`hold_cursor`](#hold_cursor)     |             |
+| `char *`                      | [`header_key`](#header_key)       |             |
 
 ---
 
@@ -1179,4 +1181,12 @@ DynString * hold
 
 ```cpp
 size_t hold_cursor
+```
+
+---
+
+#### header_key
+
+```cpp
+char * header_key
 ```

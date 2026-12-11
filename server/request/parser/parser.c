@@ -140,22 +140,161 @@ HTTPRequestParser *HTTPRequestParserInit()
     parser->hold = NULL; // will allocate if need
     parser->buffer_cursor = 0;
     parser->hold_cursor = 0;
+
+    // holds a header key until the value is found.
+    parser->header_key = NULL;
     return parser;
 }
 
 static enum HTTPRequestParserReturn
-handleHTTPRequestParserStateHeaders(HTTPRequestParser *parser,
-                                    HTTPRequest *request, char *buffer,
-                                    size_t buffer_len)
+handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len)
 {
-    assert(parser->state == HTTPRequestParserStateHeaders);
+    assert(parser->state == HTTPRequestParserStateHeaderValue);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
         return HTTPRequestParserReturnError;
     }
-    Log(FATAL, "TODO!!!!!!!");
-
+    size_t i = parser->buffer_cursor;
     // Log(DEBUG, "i: %d", (int)i);
+
+    DynString *version = NULL;
+    size_t version_cursor;
+    if (parser->hold != NULL)
+    {
+        version = parser->hold;
+        parser->hold = NULL;
+        version_cursor = parser->hold_cursor;
+    }
+    else
+    {
+        version = DynStringDefaultInit();
+        version_cursor = 0;
+        if (version == NULL)
+        {
+            return HTTPRequestParserReturnError;
+        }
+        assert(buffer[i] == SPACE_CHAR);
+        i++;
+    }
+
+    while (ALWAYS)
+    {
+        // printchar(buffer[i]);
+        if (buffer[i] == NULL_CHAR)
+        {
+            Log(FATAL, "TODO");
+        }
+        // -2 to save room for peaking
+        else if (i == buffer_len - 2)
+        {
+            maintainHTTPRequestParserState(parser,
+                                           HTTPRequestParserStateVersion);
+            parser->hold = version;
+            parser->hold_cursor = version_cursor;
+            // save dynstring
+            // Log(FATAL, "TODO");
+            return HTTPRequestParserReturnHungry;
+        }
+        // this needs a lot of testing......
+        else if (buffer[i] == CARRIAGE_CHAR && buffer[i + 1] == NEWLINE_CHAR)
+        {
+            i++;
+            i++;
+
+            Log(TRACE, "found \\r\\n after suspected version");
+            // DynStringPrint(version);
+            fflush(stdout);
+            request->version = DynStringToCString(version);
+            free(version); // only free the dynstring not the string inside
+                           // it
+            parser->buffer_cursor = i;
+            // Log(FATAL, "TODO");
+            parser->state = HTTPRequestParserStateHeaders;
+            httpRequestParserResetHolder(parser);
+
+            return handleHTTPRequestParserStateHeaders(parser, request, buffer,
+                                                       buffer_len);
+        }
+        DynStringAddCharAt(version, version_cursor, buffer[i]);
+        i++;
+        version_cursor++;
+    }
+    return HTTPRequestParserReturnError;
+}
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateHeadeKey(HTTPRequestParser *parser,
+                                     HTTPRequest *request, char *buffer,
+                                     size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateHeaderKey);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    size_t i = parser->buffer_cursor;
+    // Log(DEBUG, "i: %d", (int)i);
+
+    DynString *header_key = NULL;
+    size_t header_key_cursor;
+    if (parser->hold != NULL)
+    {
+        header_key = parser->hold;
+        parser->hold = NULL;
+        header_key_cursor = parser->hold_cursor;
+    }
+    else
+    {
+        header_key = DynStringDefaultInit();
+        header_key_cursor = 0;
+        if (header_key == NULL)
+        {
+            return HTTPRequestParserReturnError;
+        }
+        assert(buffer[i] == SPACE_CHAR);
+        i++;
+    }
+
+    while (ALWAYS)
+    {
+        // printchar(buffer[i]);
+        if (buffer[i] == NULL_CHAR)
+        {
+            Log(FATAL, "TODO");
+        }
+        // -2 to save room for peaking
+        else if (i == buffer_len - 1)
+        {
+            maintainHTTPRequestParserState(parser,
+                                           HTTPRequestParserStateHeaderKey);
+            parser->hold = header_key;
+            parser->hold_cursor = header_key_cursor;
+            // save dynstring
+            // Log(FATAL, "TODO");
+            return HTTPRequestParserReturnHungry;
+        }
+        // this needs a lot of testing......
+        else if (buffer[i] == COLON_CHAR)
+        {
+            Log(TRACE, "found colon after suspected header key");
+            DynStringPrint(header_key);
+            fflush(stdout);
+            parser->header_key = DynStringToCString(header_key);
+            free(header_key); // only free the dynstring not the string inside
+                              // it
+            parser->buffer_cursor = i;
+            // Log(FATAL, "TODO");
+            parser->state = HTTPRequestParserStateHeaderKey;
+            httpRequestParserResetHolder(parser);
+            return handleHTTPRequestParserStateHeaderValue(parser, request,
+                                                           buffer, buffer_len);
+        }
+        DynStringAddCharAt(header_key, header_key_cursor, buffer[i]);
+        i++;
+        header_key_cursor++;
+    }
 
     return HTTPRequestParserReturnError;
 }
@@ -249,7 +388,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         return HTTPRequestParserReturnError;
     }
     size_t i = parser->buffer_cursor;
-    Log(DEBUG, "i: %d", (int)i);
+    // Log(DEBUG, "i: %d", (int)i);
 
     DynString *path = NULL;
     size_t path_cursor;
