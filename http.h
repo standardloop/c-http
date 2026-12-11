@@ -296,7 +296,9 @@ enum HTTPRequestParserState
 typedef struct
 {
     enum HTTPRequestParserState state;
+    size_t buffer_cursor;
     DynString *hold;
+    size_t hold_cursor;
 } HTTPRequestParser;
 
 HTTPRequestParser *HTTPRequestParserInit();

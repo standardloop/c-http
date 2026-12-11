@@ -1142,10 +1142,12 @@ struct HTTPRequestParser
 
 ### Public Attributes
 
-| Return                        | Name              | Description |
-| ----------------------------- | ----------------- | ----------- |
-| `enum HTTPRequestParserState` | [`state`](#state) |             |
-| `DynString *`                 | [`hold`](#hold)   |             |
+| Return                        | Name                              | Description |
+| ----------------------------- | --------------------------------- | ----------- |
+| `enum HTTPRequestParserState` | [`state`](#state)                 |             |
+| `size_t`                      | [`buffer_cursor`](#buffer_cursor) |             |
+| `DynString *`                 | [`hold`](#hold)                   |             |
+| `size_t`                      | [`hold_cursor`](#hold_cursor)     |             |
 
 ---
 
@@ -1157,8 +1159,24 @@ enum HTTPRequestParserState state
 
 ---
 
+#### buffer_cursor
+
+```cpp
+size_t buffer_cursor
+```
+
+---
+
 #### hold
 
 ```cpp
 DynString * hold
+```
+
+---
+
+#### hold_cursor
+
+```cpp
+size_t hold_cursor
 ```
