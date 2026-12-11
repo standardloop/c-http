@@ -7,6 +7,11 @@
 #include <stddef.h>
 #include <stdio.h>
 
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
+                                      HTTPRequest *request, char *buffer,
+                                      size_t buffer_len);
+
 static void httpRequestParserResetHolder(HTTPRequestParser *parser)
 {
     parser->hold = 0;
@@ -211,11 +216,11 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
                            // it
             parser->buffer_cursor = i;
             // Log(FATAL, "TODO");
-            parser->state = HTTPRequestParserStateHeaders;
+            parser->state = HTTPRequestParserStateHeaderKey;
             httpRequestParserResetHolder(parser);
 
-            return handleHTTPRequestParserStateHeaders(parser, request, buffer,
-                                                       buffer_len);
+            return handleHTTPRequestParserStateHeaderValue(parser, request,
+                                                           buffer, buffer_len);
         }
         DynStringAddCharAt(version, version_cursor, buffer[i]);
         i++;
@@ -225,9 +230,9 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
 }
 
 static enum HTTPRequestParserReturn
-handleHTTPRequestParserStateHeadeKey(HTTPRequestParser *parser,
-                                     HTTPRequest *request, char *buffer,
-                                     size_t buffer_len)
+handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
+                                      HTTPRequest *request, char *buffer,
+                                      size_t buffer_len)
 {
     assert(parser->state == HTTPRequestParserStateHeaderKey);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
@@ -275,7 +280,6 @@ handleHTTPRequestParserStateHeadeKey(HTTPRequestParser *parser,
             // Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
         }
-        // this needs a lot of testing......
         else if (buffer[i] == COLON_CHAR)
         {
             Log(TRACE, "found colon after suspected header key");
@@ -286,7 +290,7 @@ handleHTTPRequestParserStateHeadeKey(HTTPRequestParser *parser,
                               // it
             parser->buffer_cursor = i;
             // Log(FATAL, "TODO");
-            parser->state = HTTPRequestParserStateHeaderKey;
+            parser->state = HTTPRequestParserStateHeaderValue;
             httpRequestParserResetHolder(parser);
             return handleHTTPRequestParserStateHeaderValue(parser, request,
                                                            buffer, buffer_len);
@@ -364,11 +368,11 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                            // it
             parser->buffer_cursor = i;
             // Log(FATAL, "TODO");
-            parser->state = HTTPRequestParserStateHeaders;
+            parser->state = HTTPRequestParserStateHeaderKey;
             httpRequestParserResetHolder(parser);
 
-            return handleHTTPRequestParserStateHeaders(parser, request, buffer,
-                                                       buffer_len);
+            return handleHTTPRequestParserStateHeaderKey(parser, request,
+                                                         buffer, buffer_len);
         }
         DynStringAddCharAt(version, version_cursor, buffer[i]);
         i++;
