@@ -47,6 +47,7 @@ void SendResponse(HTTPResponse *resp)
 extern void HandleRequest(Router *router, int client_socket)
 {
     HTTPRequest *request = HTTPRequestInit();
+    request->client_socket = client_socket;
     HTTPResponse *response = NULL;
     ssize_t valread;
     char buffer[BUFFER_SIZE];
@@ -54,7 +55,8 @@ extern void HandleRequest(Router *router, int client_socket)
 
     while (ALWAYS)
     {
-        valread = read(client_socket, buffer, sizeof(char) * BUFFER_SIZE);
+        valread = read(client_socket, buffer, sizeof(char) * (BUFFER_SIZE - 1));
+        buffer[valread] = NULL_CHAR;
         if (valread == 0)
         {
             Log(WARN, "[4XX]: Didn't read more than 0\n");
@@ -62,7 +64,7 @@ extern void HandleRequest(Router *router, int client_socket)
             break;
         }
         enum HTTPRequestParserReturn parser_return =
-            HTTPRequestParserParse(parser, request);
+            HTTPRequestParserParse(parser, request, buffer, valread);
         if (parser_return == HTTPRequestParserReturnError)
         {
             Log(WARN, "[5XX]: parser encountered an error while parsing");

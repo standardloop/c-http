@@ -8,7 +8,7 @@ includes:
   # https://github.com/go-task/task/discussions/3030
 
 vars:
-  DYN_LIBS_USED: "-lstandardloop-logger -lstandardloop-collections -lstandardloop-util"
+  DYN_LIBS_USED: "-lstandardloop-logger -lstandardloop-collections -lstandardloop-util -lstandardloop-dynstring"
   TEST_EXECUTABLE_NAME: test
   SOURCE_FILES:
     - server/server.c
@@ -44,6 +44,7 @@ tasks:
       - task: c:dependencies:logger
       - task: c:dependencies:util
       - task: c:dependencies:collections
+      - task: c:dependencies:dynstring
 
   release:
     desc: "Release the dylib, used by GitHub actions."
@@ -59,8 +60,8 @@ tasks:
       - c:dependencies:testing
     cmds:
       - task: c:test:build
-    generates:
-      - test
+    sources:
+      - "**/*.c"
 
   test:run:
     desc: "Runs the test program."

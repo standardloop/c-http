@@ -1,6 +1,7 @@
 #ifndef SL_HTTP_H
 #define SL_HTTP_H
 
+#include "standardloop/dynstring.h"
 #include <netinet/in.h> // sockaddr_in
 #include <standardloop/collections.h>
 #include <stdbool.h>
@@ -287,6 +288,7 @@ enum HTTPRequestParserState
     HTTPRequestParserStatePath,
     HTTPRequestParserStateVersion,
     HTTPRequestParserStateHeaders,
+    HTTPRequestParserStateBody,
     HTTPRequestParserStateEndStream,
     HTTPRequestParserStateError,
 };
@@ -294,9 +296,12 @@ enum HTTPRequestParserState
 typedef struct
 {
     enum HTTPRequestParserState state;
+    DynString *hold;
 } HTTPRequestParser;
 
 HTTPRequestParser *HTTPRequestParserInit();
 enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser *parser,
-                                                    HTTPRequest *request);
+                                                    HTTPRequest *request,
+                                                    char *buffer,
+                                                    size_t buffer_len);
 #endif

@@ -190,6 +190,7 @@ enum HTTPRequestParserState
 | `HTTPRequestParserStatePath`        |             |
 | `HTTPRequestParserStateVersion`     |             |
 | `HTTPRequestParserStateHeaders`     |             |
+| `HTTPRequestParserStateBody`        |             |
 | `HTTPRequestParserStateEndStream`   |             |
 | `HTTPRequestParserStateError`       |             |
 
@@ -482,7 +483,7 @@ HTTPRequestParser * HTTPRequestParserInit()
 ### HTTPRequestParserParse
 
 ```cpp
-enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser * parser, HTTPRequest * request)
+enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser * parser, HTTPRequest * request, char * buffer, size_t buffer_len)
 ```
 
 ## Variables
@@ -1144,6 +1145,7 @@ struct HTTPRequestParser
 | Return                        | Name              | Description |
 | ----------------------------- | ----------------- | ----------- |
 | `enum HTTPRequestParserState` | [`state`](#state) |             |
+| `DynString *`                 | [`hold`](#hold)   |             |
 
 ---
 
@@ -1151,4 +1153,12 @@ struct HTTPRequestParser
 
 ```cpp
 enum HTTPRequestParserState state
+```
+
+---
+
+#### hold
+
+```cpp
+DynString * hold
 ```
