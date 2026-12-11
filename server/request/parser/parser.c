@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <standardloop/dynstring.h>
 #include <standardloop/logger.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 
@@ -143,6 +144,23 @@ HTTPRequestParser *HTTPRequestParserInit()
 }
 
 static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateHeaders(HTTPRequestParser *parser,
+                                    HTTPRequest *request, char *buffer,
+                                    size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateHeaders);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    Log(FATAL, "TODO!!!!!!!");
+
+    // Log(DEBUG, "i: %d", (int)i);
+
+    return HTTPRequestParserReturnError;
+}
+
+static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                                     HTTPRequest *request, char *buffer,
                                     size_t buffer_len)
@@ -153,7 +171,7 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
         return HTTPRequestParserReturnError;
     }
     size_t i = parser->buffer_cursor;
-    Log(DEBUG, "i: %d", (int)i);
+    // Log(DEBUG, "i: %d", (int)i);
 
     DynString *version = NULL;
     size_t version_cursor;
@@ -177,11 +195,13 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
 
     while (ALWAYS)
     {
+        // printchar(buffer[i]);
         if (buffer[i] == NULL_CHAR)
         {
             Log(FATAL, "TODO");
         }
-        else if (i == buffer_len - 1)
+        // -2 to save room for peaking
+        else if (i == buffer_len - 2)
         {
             maintainHTTPRequestParserState(parser,
                                            HTTPRequestParserStateVersion);
@@ -191,21 +211,25 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
             // Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
         }
-        else if (buffer[i] == SPACE_CHAR)
+        // this needs a lot of testing......
+        else if (buffer[i] == CARRIAGE_CHAR && buffer[i + 1] == NEWLINE_CHAR)
         {
-            Log(TRACE, "found space character after suspected version");
-            DynStringPrint(version);
-            // Log(FATAL, "TODO");
-            request->path = DynStringToCString(version);
-            free(version); // only free the dynstring not the string inside it
+            i++;
+            i++;
+
+            Log(TRACE, "found \\r\\n after suspected version");
+            // DynStringPrint(version);
+            fflush(stdout);
+            request->version = DynStringToCString(version);
+            free(version); // only free the dynstring not the string inside
+                           // it
             parser->buffer_cursor = i;
             // Log(FATAL, "TODO");
-            parser->state = HTTPRequestParserStateVersion;
+            parser->state = HTTPRequestParserStateHeaders;
             httpRequestParserResetHolder(parser);
-            return HTTPRequestParserReturnError;
-            // return handleHTTPRequestParserStateHeaders(parser, request,
-            // buffer,
-            //                                            buffer_len);
+
+            return handleHTTPRequestParserStateHeaders(parser, request, buffer,
+                                                       buffer_len);
         }
         DynStringAddCharAt(version, version_cursor, buffer[i]);
         i++;
@@ -258,19 +282,16 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
             maintainHTTPRequestParserState(parser, HTTPRequestParserStatePath);
             parser->hold = path;
             parser->hold_cursor = path_cursor;
-            // save dynstring
-            // Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
         }
         else if (buffer[i] == SPACE_CHAR)
         {
             Log(TRACE, "found space character after suspected path");
-            DynStringPrint(path);
+            // DynStringPrint(path);
             // Log(FATAL, "TODO");
             request->path = DynStringToCString(path);
             free(path); // only free the dynstring not the string inside it
             parser->buffer_cursor = i;
-            // Log(FATAL, "TODO");
             parser->state = HTTPRequestParserStateVersion;
             httpRequestParserResetHolder(parser);
             return handleHTTPRequestParserStateVersion(parser, request, buffer,
