@@ -73,6 +73,7 @@ extern void HandleRequest(Router *router, int client_socket)
         else if (parser_return == HTTPRequestParserReturnDone)
         {
             Log(TRACE, "parser returned Done!");
+            HTTPRequestPrint(request);
             break;
         }
         else if (parser_return == HTTPRequestParserReturnHungry)

@@ -10,6 +10,7 @@
 #include <unistd.h>     // write() close()
 
 #include "../../http.h"
+#include "standardloop/collections.h"
 
 #include <standardloop/logger.h>
 #include <standardloop/util.h>
@@ -99,7 +100,8 @@ void HTTPRequestPrint(HTTPRequest *request)
     }
     if (request->headers != NULL)
     {
-        Log(DEBUG, "[HEADERS]: ");
+        Log(DEBUG, "[HEADERS]: %s", HashMapToString(request->headers));
+
         // PrintHashMap(request->headers);
     }
     // if (request->body != NULL)
