@@ -137,7 +137,7 @@ enum HTTPMethod HTTPStrToMethod(char *method)
     return HTTPFAKE;
 }
 
-HTTPRequestParser *HTTPRequestParserInit()
+extern HTTPRequestParser *HTTPRequestParserInit()
 {
     HTTPRequestParser *parser = malloc(sizeof(HTTPRequestParser));
     if (parser == NULL)
@@ -153,6 +153,14 @@ HTTPRequestParser *HTTPRequestParserInit()
     // holds a header key until the value is found.
     parser->header_key = NULL;
     return parser;
+}
+
+extern void HTTPRequestParserFree(HTTPRequestParser *parser)
+{
+    if (parser != NULL)
+    {
+        free(parser);
+    }
 }
 
 static enum HTTPRequestParserReturn
@@ -373,7 +381,6 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
         return HTTPRequestParserReturnError;
     }
     size_t i = parser->buffer_cursor;
-    // Log(DEBUG, "i: %d", (int)i);
 
     DynString *version = NULL;
     size_t version_cursor;
@@ -395,6 +402,8 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
         i++;
     }
 
+    Log(DEBUG, "i: %d", (int)i);
+
     while (ALWAYS)
     {
         // printchar(buffer[i]);
@@ -409,8 +418,11 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                                            HTTPRequestParserStateVersion);
             parser->hold = version;
             parser->hold_cursor = version_cursor;
+            DynStringPrint(version);
             // save dynstring
-            // Log(FATAL, "TODO");
+            Log(DEBUG, "i: %d", (int)i);
+            Log(DEBUG, "buffer_len: %d", (int)buffer_len);
+            Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
         }
         // this needs a lot of testing......
@@ -451,7 +463,6 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         return HTTPRequestParserReturnError;
     }
     size_t i = parser->buffer_cursor;
-    // Log(DEBUG, "i: %d", (int)i);
 
     DynString *path = NULL;
     size_t path_cursor;
@@ -472,7 +483,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         assert(buffer[i] == SPACE_CHAR);
         i++;
     }
-
+    // Log(DEBUG, "i: %d", (int)i);
     while (ALWAYS)
     {
         if (buffer[i] == NULL_CHAR)
@@ -571,7 +582,6 @@ handleHTTPRequestParserStateStartStream(HTTPRequestParser *parser,
     {
         return HTTPRequestParserReturnError;
     }
-    // return HTTPRequestParserReturnError;
 
     parser->state = HTTPRequestParserStateMethod;
     return handleHTTPRequestParserStateMethod(parser, request, buffer,
@@ -605,12 +615,31 @@ HTTPRequestParserParse(HTTPRequestParser *parser, HTTPRequest *request,
         return handleHTTPRequestParserStatePath(parser, request, buffer,
                                                 buffer_len);
     }
-    // else if (parser->state == HTTPRequestParserStatePath)
+    else if (parser->state == HTTPRequestParserStateVersion)
+    {
+        return handleHTTPRequestParserStateVersion(parser, request, buffer,
+                                                   buffer_len);
+    }
+    else if (parser->state == HTTPRequestParserStateHeaderKey)
+    {
+        return handleHTTPRequestParserStateHeaderKey(parser, request, buffer,
+                                                     buffer_len);
+    }
+    else if (parser->state == HTTPRequestParserStateHeaderValue)
+    {
+        return handleHTTPRequestParserStateHeaderValue(parser, request, buffer,
+                                                       buffer_len);
+    }
+    // else if (parser->state == HTTPRequestParserStateBody)
     // {
-    //     return handleHTTPRequestParserStateStartStream(parser, request,
-    //     buffer,
-    //                                                    buffer_len);
+    //     return handleHTTPRequestParserStateBody(parser, request, buffer,
+    //                                             buffer_len);
     // }
+    else if (parser->state == HTTPRequestParserStateEndStream)
+    {
+        return handleHTTPRequestParserStateEndStream(parser, request, buffer,
+                                                     buffer_len);
+    }
 
     return HTTPRequestParserReturnError;
 }

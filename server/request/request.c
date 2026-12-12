@@ -28,7 +28,7 @@ extern HTTPRequest *HTTPRequestInit()
     request->query_params = NULL;
     request->version = NULL;
     request->host = NULL;
-    request->port = -1;
+    request->port = 0;
     request->bail_resp_code = HTTPBadGateway;
     request->headers = NULL;
     // request->body = NULL;

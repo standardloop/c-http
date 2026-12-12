@@ -274,9 +274,9 @@ extern void SendResponse(HTTPResponse *);
 
 enum HTTPRequestParserReturn
 {
-    HTTPRequestParserReturnError,
-    HTTPRequestParserReturnHungry,
-    HTTPRequestParserReturnDone,
+    HTTPRequestParserReturnDone = 0,
+    HTTPRequestParserReturnError = 1,
+    HTTPRequestParserReturnHungry = 2,
 };
 
 enum HTTPRequestParserState
@@ -302,6 +302,7 @@ typedef struct
 } HTTPRequestParser;
 
 HTTPRequestParser *HTTPRequestParserInit();
+extern void HTTPRequestParserFree(HTTPRequestParser *parser);
 enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser *parser,
                                                     HTTPRequest *request,
                                                     char *buffer,

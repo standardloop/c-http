@@ -171,9 +171,9 @@ enum HTTPRequestParserReturn
 
 | Value                           | Description |
 | ------------------------------- | ----------- |
+| `HTTPRequestParserReturnDone`   |             |
 | `HTTPRequestParserReturnError`  |             |
 | `HTTPRequestParserReturnHungry` |             |
-| `HTTPRequestParserReturnDone`   |             |
 
 ---
 
@@ -477,6 +477,14 @@ void SendResponse(HTTPResponse *)
 
 ```cpp
 HTTPRequestParser * HTTPRequestParserInit()
+```
+
+---
+
+### HTTPRequestParserFree
+
+```cpp
+void HTTPRequestParserFree(HTTPRequestParser * parser)
 ```
 
 ---
