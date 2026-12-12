@@ -231,7 +231,6 @@ typedef struct
     int curr_size;
     Queue *buffer;
     volatile sig_atomic_t cerver_running;
-
 } Scheduler;
 
 typedef struct
@@ -243,7 +242,6 @@ typedef struct
     pthread_cond_t FILL;
     pthread_cond_t EMPTY;
     pthread_cond_t SIG;
-
 } ThreadPool;
 
 extern ThreadPool *ThreadPoolInit(int);
@@ -308,4 +306,9 @@ enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser *parser,
                                                     HTTPRequest *request,
                                                     char *buffer,
                                                     size_t buffer_len);
+
+/// @cond INTERNAL
+extern void TestHTTPRequestParser();
+/// @endcond
+
 #endif

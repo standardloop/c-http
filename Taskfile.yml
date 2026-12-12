@@ -23,6 +23,7 @@ vars:
     - server/response/codes.c
   TEST_SOURCE_FILES:
     - server/response/codes.test.c
+    - server/request/parser/parser.test.c
   # for releasing
   DYLIB_NAME: libstandardloop-http.dylib
   DYLIB_HEADER: http.h
@@ -60,8 +61,12 @@ tasks:
       - c:dependencies:testing
     cmds:
       - task: c:test:build
+        vars:
+          DYN_LIBS_USED: "{{.DYN_LIBS_USED}} -lstandardloop-testing"
     sources:
       - "**/*.c"
+    generates:
+      - test
 
   test:run:
     desc: "Runs the test program."
@@ -79,6 +84,8 @@ tasks:
       - c:dependencies:testing
     cmds:
       - task: c:test:build-sanitize
+        vars:
+          DYN_LIBS_USED: "{{.DYN_LIBS_USED}} -lstandardloop-testing"
 
   test:run-sanitize:
     desc: "Runs the test program with address sanitizers."

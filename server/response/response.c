@@ -104,7 +104,6 @@ extern HTTPResponse *HTTPResponseInit()
 
 extern char *HTTPResponseToString(HTTPResponse *resp)
 {
-
     // "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 6\n\nHello!";
 
     if (resp == NULL)
