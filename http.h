@@ -124,15 +124,15 @@ typedef struct
 {
     int client_socket;
     enum HTTPMethod method;
-    char *full_path;
-    char *path;
+    char *full_path; // path + query_params
+    char *path;      // full_path without query params
     HashMap *query_params;
     char *version;  // 1.1
     char *host;     // localhost
     u_int16_t port; // 8080
     enum HTTPCode bail_resp_code;
     HashMap *headers;
-    // JSON *body; // for now only support JSON body
+    // void *body;
     HashMap *path_params;
 } HTTPRequest;
 
