@@ -1,12 +1,12 @@
-# c-template
+# c-http
 
-[https://github.com/standardloop/c-template](https://github.com/standardloop/c-template)
+[https://github.com/standardloop/c-http](https://github.com/standardloop/c-http)
 
-[![GitHub Release](https://img.shields.io/github/v/release/standardloop/c-template?sort=semver)](https://github.com/standardloop/c-template/releases) ![C Version](https://img.shields.io/badge/C_Standard-C17-00599C?logo=c&logoColor=white)
+[![GitHub Release](https://img.shields.io/github/v/release/standardloop/c-http?sort=semver)](https://github.com/standardloop/c-http/releases) ![C Version](https://img.shields.io/badge/C_Standard-C17-00599C?logo=c&logoColor=white)
 
 ## About
 
-Template repo to spawn C projects from.
+C library for http server and http client
 
 ## Running
 

@@ -10,9 +10,9 @@ jobs:
     permissions:
       contents: write
     env:
-      DYLIB_NAME: "libstandardloop-todo.dylib"
-      HEADER_NAME: "todo.h"
-      ZIP_NAME: "libstandardloop-todo.zip"
+      DYLIB_NAME: "libstandardloop-http.dylib"
+      HEADER_NAME: "http.h"
+      ZIP_NAME: "libstandardloop-http.zip"
       CI: true
 
     steps:
