@@ -497,7 +497,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         }
         else if (path_cursor > parser->config.max_path_length)
         {
-            request->bail_resp_code = HTTPURITooLong;
+            request->bail_resp_code = HTTPCodeURITooLong;
             return HTTPRequestParserReturnError;
         }
         else if (i == buffer_len - 1)
@@ -511,6 +511,11 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         {
             Log(TRACE, "found space character after suspected path");
             request->full_path = DynStringToCString(path);
+
+            // pass request in because we need to modify the bail response code
+            // if have an issue
+            HTTPRequestParseQueryParamsFromFullPath(request);
+
             DynStringFree(path);
 
             parser->buffer_cursor = i;
@@ -565,7 +570,7 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
         }
         else if (method_cursor > HTTP_METHOD_MAX_LENGTH)
         {
-            request->bail_resp_code = HTTPMethodNotAllowed;
+            request->bail_resp_code = HTTPCodeMethodNotAllowed;
             return HTTPRequestParserReturnError;
         }
         else if (i == buffer_len - 1)

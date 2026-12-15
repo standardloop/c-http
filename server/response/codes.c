@@ -33,135 +33,135 @@ extern char *HTTPStatusCodeToString(enum HTTPCode code, bool message)
     switch (code)
     {
     // 1XX
-    case HTTPContinue:
+    case HTTPCodeContinue:
         return message ? "Continue" : "100";
-    case HTTPSwitchingProtocols:
+    case HTTPCodeSwitchingProtocols:
         return message ? "Switching Protocols" : "101";
-    case HTTPProcessing:
+    case HTTPCodeProcessing:
         return message ? "Processing" : "102";
-    case HTTPEarlyHints:
+    case HTTPCodeEarlyHints:
         return message ? "Early Hints" : "103";
 
     // 2XX
-    case HTTPOK:
+    case HTTPCodeOK:
         return message ? "OK" : "200";
-    case HTTPCreated:
+    case HTTPCodeCreated:
         return message ? "Created" : "201";
-    case HTTPAccepted:
+    case HTTPCodeAccepted:
         return message ? "Accepted" : "202";
-    case HTTPNonAuthoritativeInformation:
+    case HTTPCodeNonAuthoritativeInformation:
         return message ? "Non-Authoritative Information" : "203";
-    case HTTPNoContent:
+    case HTTPCodeNoContent:
         return message ? "No Content" : "204";
-    case HTTPResetContent:
+    case HTTPCodeResetContent:
         return message ? "Reset Content" : "205";
-    case HTTPPartialContent:
+    case HTTPCodePartialContent:
         return message ? "Partial Content" : "206";
-    case HTTPMultiStatus:
+    case HTTPCodeMultiStatus:
         return message ? "Multi-Status" : "207";
-    case HTTPAlreadyReported:
+    case HTTPCodeAlreadyReported:
         return message ? "Already Reported" : "208";
-    case HTTPIMUsed:
+    case HTTPCodeIMUsed:
         return message ? "IM Used" : "226";
 
     // 3XX
-    case HTTPMultipleChoices:
+    case HTTPCodeMultipleChoices:
         return message ? "Multiple Choices" : "300";
-    case HTTPMovedPermanently:
+    case HTTPCodeMovedPermanently:
         return message ? "Moved Permanently" : "301";
-    case HTTPFound:
+    case HTTPCodeFound:
         return message ? "Found" : "302";
-    case HTTPSeeOther:
+    case HTTPCodeSeeOther:
         return message ? "See Other" : "303";
-    case HTTPNotModified:
+    case HTTPCodeNotModified:
         return message ? "Not Modified" : "304";
-    case HTTPTemporaryRedirect:
+    case HTTPCodeTemporaryRedirect:
         return message ? "Temporary Redirect" : "307";
-    case HTTPPermanentRedirect:
+    case HTTPCodePermanentRedirect:
         return message ? "Permanent Redirect" : "308";
 
     // 4XX
-    case HTTPBadRequest:
+    case HTTPCodeBadRequest:
         return message ? "Bad Request" : "400";
-    case HTTPUnauthorized:
+    case HTTPCodeUnauthorized:
         return message ? "Unauthorized" : "401";
-    case HTTPPaymentRequired:
+    case HTTPCodePaymentRequired:
         return message ? "Payment Required" : "402";
-    case HTTPForbidden:
+    case HTTPCodeForbidden:
         return message ? "Forbidden" : "403";
-    case HTTPNotFound:
+    case HTTPCodeNotFound:
         return message ? "Not Found" : "404";
-    case HTTPMethodNotAllowed:
+    case HTTPCodeMethodNotAllowed:
         return message ? "Method Not Allowed" : "405";
-    case HTTPNotAcceptable:
+    case HTTPCodeNotAcceptable:
         return message ? "Not Acceptable" : "406";
-    case HTTPProxyAuthenticationRequired:
+    case HTTPCodeProxyAuthenticationRequired:
         return message ? "Proxy Authentication Required" : "407";
-    case HTTPRequestTimeout:
+    case HTTPCodeRequestTimeout:
         return message ? "Request Timeout" : "408";
-    case HTTPConflict:
+    case HTTPCodeConflict:
         return message ? "Conflict" : "409";
-    case HTTPGone:
+    case HTTPCodeGone:
         return message ? "Gone" : "410";
-    case HTTPLengthRequired:
+    case HTTPCodeLengthRequired:
         return message ? "Length Required" : "411";
-    case HTTPPreconditionFailed:
+    case HTTPCodePreconditionFailed:
         return message ? "Precondition Failed" : "412";
-    case HTTPContentTooLarge:
+    case HTTPCodeContentTooLarge:
         return message ? "Content Too Large" : "413";
-    case HTTPURITooLong:
+    case HTTPCodeURITooLong:
         return message ? "URI Too Long" : "414";
-    case HTTPUnsupportedMediaType:
+    case HTTPCodeUnsupportedMediaType:
         return message ? "Unsupported Media Type" : "415";
-    case HTTPRangeNotSatisfiable:
+    case HTTPCodeRangeNotSatisfiable:
         return message ? "Range Not Satisfiable" : "416";
-    case HTTPExpectationFailed:
+    case HTTPCodeExpectationFailed:
         return message ? "Expectation Failed" : "417";
-    case HTTPImATeapot:
+    case HTTPCodeImATeapot:
         return message ? "I'm a teapot" : "418";
-    case HTTPMisdirectedRequest:
+    case HTTPCodeMisdirectedRequest:
         return message ? "Misdirected Request" : "421";
-    case HTTPUnprocessableContent:
+    case HTTPCodeUnprocessableContent:
         return message ? "Unprocessable Content" : "422";
-    case HTTPLocked:
+    case HTTPCodeLocked:
         return message ? "Locked" : "423";
-    case HTTPFailedDependency:
+    case HTTPCodeFailedDependency:
         return message ? "Failed Dependency" : "424";
-    case HTTPTooEarly:
+    case HTTPCodeTooEarly:
         return message ? "Too Early" : "425";
-    case HTTPUpgradeRequired:
+    case HTTPCodeUpgradeRequired:
         return message ? "Upgrade Required" : "426";
-    case HTTPPreconditionRequired:
+    case HTTPCodePreconditionRequired:
         return message ? "Precondition Required" : "428";
-    case HTTPTooManyRequests:
+    case HTTPCodeTooManyRequests:
         return message ? "Too Many Requests" : "429";
-    case HTTPRequestHeaderFieldsTooLarge:
+    case HTTPCodeRequestHeaderFieldsTooLarge:
         return message ? "Request Header Fields Too Large" : "431";
-    case HTTPUnavailableForLegalReasons:
+    case HTTPCodeUnavailableForLegalReasons:
         return message ? "Unavailable For Legal Reasons" : "451";
 
     // 5XX
-    case HTTPInternalServerError:
+    case HTTPCodeInternalServerError:
         return message ? "Internal Server Error" : "500";
-    case HTTPNotImplemented:
+    case HTTPCodeNotImplemented:
         return message ? "Not Implemented" : "501";
-    case HTTPBadGateway:
+    case HTTPCodeBadGateway:
         return message ? "Bad Gateway" : "502";
-    case HTTPServiceUnavailable:
+    case HTTPCodeServiceUnavailable:
         return message ? "Service Unavailable" : "503";
-    case HTTPGatewayTimeout:
+    case HTTPCodeGatewayTimeout:
         return message ? "Gateway Timeout" : "504";
-    case HTTPHTTPVersionNotSupported:
+    case HTTPCodeHTTPVersionNotSupported:
         return message ? "HTTP Version Not Supported" : "505";
-    case HTTPVariantAlsoNegotiates:
+    case HTTPCodeVariantAlsoNegotiates:
         return message ? "Variant Also Negotiates" : "506";
-    case HTTPInsufficientStorage:
+    case HTTPCodeInsufficientStorage:
         return message ? "Insufficient Storage" : "507";
-    case HTTPLoopDetected:
+    case HTTPCodeLoopDetected:
         return message ? "Loop Detected" : "508";
-    case HTTPNotExtended:
+    case HTTPCodeNotExtended:
         return message ? "Not Extended" : "510";
-    case HTTPNetworkAuthenticationRequired:
+    case HTTPCodeNetworkAuthenticationRequired:
         return message ? "Network Authentication Required" : "511";
 
     default:

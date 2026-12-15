@@ -20,7 +20,7 @@ void SendResponse(HTTPResponse *resp)
     if (resp == NULL)
     {
         // FIXME: handle generic error
-        HandleGenericError(resp->client_socket, HTTPBadGateway);
+        HandleGenericError(resp->client_socket, HTTPCodeBadGateway);
         return;
     }
     // add Content-Length header
@@ -34,7 +34,7 @@ void SendResponse(HTTPResponse *resp)
         resp); // maybe send length back so don't have to compute
     if (response_as_string == NULL)
     {
-        HandleGenericError(resp->client_socket, HTTPBadGateway);
+        HandleGenericError(resp->client_socket, HTTPCodeBadGateway);
         return;
     }
     (void)write(resp->client_socket, response_as_string,
@@ -61,7 +61,7 @@ extern void HandleRequest(Router *router, int client_socket,
         if (valread == 0)
         {
             Log(WARN, "[4XX]: Didn't read more than 0\n");
-            HandleGenericError(client_socket, HTTPBadRequest);
+            HandleGenericError(client_socket, HTTPCodeBadRequest);
             break;
         }
         enum HTTPRequestParserReturn parser_return =
@@ -97,7 +97,7 @@ extern void HandleRequest(Router *router, int client_socket,
             if (response == NULL)
             {
                 Log(ERROR, "cannot allocate memory for HTTPResponse\n");
-                HandleGenericError(client_socket, HTTPBadGateway);
+                HandleGenericError(client_socket, HTTPCodeBadGateway);
             }
             else
             {
@@ -139,12 +139,12 @@ extern void HandleRequest(Router *router, int client_socket,
                 if (!router_found)
                 {
                     Log(WARN, "405");
-                    HandleGenericError(client_socket, HTTPMethodNotAllowed);
+                    HandleGenericError(client_socket, HTTPCodeMethodNotAllowed);
                 }
                 else if (route == NULL)
                 {
                     Log(WARN, "404");
-                    HandleGenericError(client_socket, HTTPNotFound);
+                    HandleGenericError(client_socket, HTTPCodeNotFound);
                 }
                 else
                 {
@@ -177,18 +177,18 @@ void HandleGenericError(int client_socket, enum HTTPCode response_code)
 {
     switch (response_code)
     {
-    case HTTPMethodNotAllowed:
+    case HTTPCodeMethodNotAllowed:
         (void)write(client_socket, METHOD_NOT_SUPP_STRING,
                     strlen(METHOD_NOT_SUPP_STRING));
         break;
-    case HTTPNotFound:
+    case HTTPCodeNotFound:
         (void)write(client_socket, NOT_FOUND_STRING, strlen(NOT_FOUND_STRING));
         break;
-    case HTTPBadGateway:
+    case HTTPCodeBadGateway:
         (void)write(client_socket, BAD_GATEWAY_STRING,
                     strlen(BAD_GATEWAY_STRING));
         break;
-    case HTTPBadRequest:
+    case HTTPCodeBadRequest:
         (void)write(client_socket, BAD_REQUEST_STRING,
                     strlen(BAD_REQUEST_STRING));
         break;
@@ -207,7 +207,7 @@ void HandleStaticPath(int client_socket, char *path)
     file = fopen(path + 1, "r");
     if (file == NULL)
     {
-        HandleGenericError(client_socket, HTTPNotFound);
+        HandleGenericError(client_socket, HTTPCodeNotFound);
         return;
     }
     size_t bytes_read;

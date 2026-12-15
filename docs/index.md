@@ -62,73 +62,74 @@
 enum HTTPCode
 ```
 
-| Value                               | Description |
-| ----------------------------------- | ----------- |
-| `HTTPContinue`                      |             |
-| `HTTPSwitchingProtocols`            |             |
-| `HTTPProcessing`                    |             |
-| `HTTPEarlyHints`                    |             |
-| `HTTPOK`                            |             |
-| `HTTPCreated`                       |             |
-| `HTTPAccepted`                      |             |
-| `HTTPNonAuthoritativeInformation`   |             |
-| `HTTPNoContent`                     |             |
-| `HTTPResetContent`                  |             |
-| `HTTPPartialContent`                |             |
-| `HTTPMultiStatus`                   |             |
-| `HTTPAlreadyReported`               |             |
-| `HTTPIMUsed`                        |             |
-| `HTTPMultipleChoices`               |             |
-| `HTTPMovedPermanently`              |             |
-| `HTTPFound`                         |             |
-| `HTTPSeeOther`                      |             |
-| `HTTPNotModified`                   |             |
-| `HTTPUseProxy`                      |             |
-| `HTTPunused`                        |             |
-| `HTTPTemporaryRedirect`             |             |
-| `HTTPPermanentRedirect`             |             |
-| `HTTPBadRequest`                    |             |
-| `HTTPUnauthorized`                  |             |
-| `HTTPPaymentRequired`               |             |
-| `HTTPForbidden`                     |             |
-| `HTTPNotFound`                      |             |
-| `HTTPMethodNotAllowed`              |             |
-| `HTTPNotAcceptable`                 |             |
-| `HTTPProxyAuthenticationRequired`   |             |
-| `HTTPRequestTimeout`                |             |
-| `HTTPConflict`                      |             |
-| `HTTPGone`                          |             |
-| `HTTPLengthRequired`                |             |
-| `HTTPPreconditionFailed`            |             |
-| `HTTPContentTooLarge`               |             |
-| `HTTPPayloadTooLarge`               |             |
-| `HTTPURITooLong`                    |             |
-| `HTTPUnsupportedMediaType`          |             |
-| `HTTPRangeNotSatisfiable`           |             |
-| `HTTPExpectationFailed`             |             |
-| `HTTPImATeapot`                     |             |
-| `HTTPMisdirectedRequest`            |             |
-| `HTTPUnprocessableContent`          |             |
-| `HTTPUnprocessableEntity`           |             |
-| `HTTPLocked`                        |             |
-| `HTTPFailedDependency`              |             |
-| `HTTPTooEarly`                      |             |
-| `HTTPUpgradeRequired`               |             |
-| `HTTPPreconditionRequired`          |             |
-| `HTTPTooManyRequests`               |             |
-| `HTTPRequestHeaderFieldsTooLarge`   |             |
-| `HTTPUnavailableForLegalReasons`    |             |
-| `HTTPInternalServerError`           |             |
-| `HTTPNotImplemented`                |             |
-| `HTTPBadGateway`                    |             |
-| `HTTPServiceUnavailable`            |             |
-| `HTTPGatewayTimeout`                |             |
-| `HTTPHTTPVersionNotSupported`       |             |
-| `HTTPVariantAlsoNegotiates`         |             |
-| `HTTPInsufficientStorage`           |             |
-| `HTTPLoopDetected`                  |             |
-| `HTTPNotExtended`                   |             |
-| `HTTPNetworkAuthenticationRequired` |             |
+| Value                                   | Description |
+| --------------------------------------- | ----------- |
+| `HTTPCodeInitValue`                     |             |
+| `HTTPCodeContinue`                      |             |
+| `HTTPCodeSwitchingProtocols`            |             |
+| `HTTPCodeProcessing`                    |             |
+| `HTTPCodeEarlyHints`                    |             |
+| `HTTPCodeOK`                            |             |
+| `HTTPCodeCreated`                       |             |
+| `HTTPCodeAccepted`                      |             |
+| `HTTPCodeNonAuthoritativeInformation`   |             |
+| `HTTPCodeNoContent`                     |             |
+| `HTTPCodeResetContent`                  |             |
+| `HTTPCodePartialContent`                |             |
+| `HTTPCodeMultiStatus`                   |             |
+| `HTTPCodeAlreadyReported`               |             |
+| `HTTPCodeIMUsed`                        |             |
+| `HTTPCodeMultipleChoices`               |             |
+| `HTTPCodeMovedPermanently`              |             |
+| `HTTPCodeFound`                         |             |
+| `HTTPCodeSeeOther`                      |             |
+| `HTTPCodeNotModified`                   |             |
+| `HTTPCodeUseProxy`                      |             |
+| `HTTPCodeunused`                        |             |
+| `HTTPCodeTemporaryRedirect`             |             |
+| `HTTPCodePermanentRedirect`             |             |
+| `HTTPCodeBadRequest`                    |             |
+| `HTTPCodeUnauthorized`                  |             |
+| `HTTPCodePaymentRequired`               |             |
+| `HTTPCodeForbidden`                     |             |
+| `HTTPCodeNotFound`                      |             |
+| `HTTPCodeMethodNotAllowed`              |             |
+| `HTTPCodeNotAcceptable`                 |             |
+| `HTTPCodeProxyAuthenticationRequired`   |             |
+| `HTTPCodeRequestTimeout`                |             |
+| `HTTPCodeConflict`                      |             |
+| `HTTPCodeGone`                          |             |
+| `HTTPCodeLengthRequired`                |             |
+| `HTTPCodePreconditionFailed`            |             |
+| `HTTPCodeContentTooLarge`               |             |
+| `HTTPCodePayloadTooLarge`               |             |
+| `HTTPCodeURITooLong`                    |             |
+| `HTTPCodeUnsupportedMediaType`          |             |
+| `HTTPCodeRangeNotSatisfiable`           |             |
+| `HTTPCodeExpectationFailed`             |             |
+| `HTTPCodeImATeapot`                     |             |
+| `HTTPCodeMisdirectedRequest`            |             |
+| `HTTPCodeUnprocessableContent`          |             |
+| `HTTPCodeUnprocessableEntity`           |             |
+| `HTTPCodeLocked`                        |             |
+| `HTTPCodeFailedDependency`              |             |
+| `HTTPCodeTooEarly`                      |             |
+| `HTTPCodeUpgradeRequired`               |             |
+| `HTTPCodePreconditionRequired`          |             |
+| `HTTPCodeTooManyRequests`               |             |
+| `HTTPCodeRequestHeaderFieldsTooLarge`   |             |
+| `HTTPCodeUnavailableForLegalReasons`    |             |
+| `HTTPCodeInternalServerError`           |             |
+| `HTTPCodeNotImplemented`                |             |
+| `HTTPCodeBadGateway`                    |             |
+| `HTTPCodeServiceUnavailable`            |             |
+| `HTTPCodeGatewayTimeout`                |             |
+| `HTTPCodeHTTPVersionNotSupported`       |             |
+| `HTTPCodeVariantAlsoNegotiates`         |             |
+| `HTTPCodeInsufficientStorage`           |             |
+| `HTTPCodeLoopDetected`                  |             |
+| `HTTPCodeNotExtended`                   |             |
+| `HTTPCodeNetworkAuthenticationRequired` |             |
 
 ---
 
@@ -503,6 +504,14 @@ void HTTPRequestParserFree(HTTPRequestParser * parser)
 
 ```cpp
 enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser * parser, HTTPRequest * request, char * buffer, size_t buffer_len)
+```
+
+---
+
+### HTTPRequestParseQueryParamsFromFullPath
+
+```cpp
+void HTTPRequestParseQueryParamsFromFullPath(HTTPRequest * request)
 ```
 
 ## Variables

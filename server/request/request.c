@@ -29,7 +29,7 @@ extern HTTPRequest *HTTPRequestInit()
     request->version = NULL;
     request->host = NULL;
     request->port = 0;
-    request->bail_resp_code = HTTPBadGateway;
+    request->bail_resp_code = HTTPCodeBadGateway;
     request->headers = NULL;
     // request->body = NULL;
     request->path_params = NULL;
@@ -47,7 +47,7 @@ void HTTPRequestFree(HTTPRequest *request)
         }
         if (request->query_params != NULL)
         {
-            // FreeHashMap(request->query_params);
+            HashMapFree(request->query_params);
         }
         if (request->version != NULL)
         {
@@ -59,7 +59,7 @@ void HTTPRequestFree(HTTPRequest *request)
         }
         if (request->headers != NULL)
         {
-            // FreeHashMap(request->headers);
+            HashMapFree(request->headers);
         }
         if (request->path_params != NULL)
         {

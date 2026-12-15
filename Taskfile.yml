@@ -19,11 +19,13 @@ vars:
     - server/thread/scheduler.c
     - server/request/request.c
     - server/request/parser/parser.c
+    - server/request/parser/query.c
     - server/response/response.c
     - server/response/codes.c
   TEST_SOURCE_FILES:
     - server/response/codes.test.c
     - server/request/parser/parser.test.c
+    - server/request/parser/query.test.c
   # for releasing
   DYLIB_NAME: libstandardloop-http.dylib
   DYLIB_HEADER: http.h
