@@ -33,7 +33,20 @@ static void simpleTest()
     HTTPRequestFree(request_obj);
 }
 
-static void noQueryParams() {}
+static void noQueryParams()
+{
+    HTTPRequest *request_obj = HTTPRequestInit();
+    TestCaseVerify(true, "ensure request_obj is not NULL", request_obj != NULL);
+    char *full_path = StringInit("/users/42/orders/");
+    TestCaseVerify(true, "ensure full_path is not NULL", full_path != NULL);
+    request_obj->full_path = full_path;
+    HTTPRequestParseQueryParamsFromFullPath(request_obj);
+    TestCaseVerify(
+        true, "ensure query_params are NULL because there are non in the path",
+        request_obj->query_params == NULL);
+
+    HTTPRequestFree(request_obj);
+}
 
 extern void TestHTTPRequestParseQueryParamsFromFullPath()
 {
