@@ -4,6 +4,12 @@
 #include <stdbool.h>
 #include <string.h>
 
+#define DEFAULT_PARSER_CONFIG                                 \
+    (struct HttpRequestParserConfig)                          \
+    {                                                         \
+        .request_buffer_size = 1024, .max_path_length = 2000, \
+    }
+
 static void testSimpleGETRequest()
 {
     char *buffer =
@@ -17,7 +23,7 @@ static void testSimpleGETRequest()
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
                    request_obj != NULL);
 
-    HTTPRequestParser *parser = HTTPRequestParserInit();
+    HTTPRequestParser *parser = HTTPRequestParserInit(DEFAULT_PARSER_CONFIG);
     TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
                    parser != NULL);
 
@@ -119,7 +125,7 @@ static void testLongPath()
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
                    request_obj != NULL);
 
-    HTTPRequestParser *parser = HTTPRequestParserInit();
+    HTTPRequestParser *parser = HTTPRequestParserInit(DEFAULT_PARSER_CONFIG);
     TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
                    parser != NULL);
 

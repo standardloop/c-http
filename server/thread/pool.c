@@ -36,7 +36,8 @@ ThreadPool *ThreadPoolInit(int num_threads)
     return workers;
 }
 
-void ThreadsStart(Router *router, Scheduler *scheduler, ThreadPool *workers)
+void ThreadsStart(Router *router, Scheduler *scheduler, ThreadPool *workers,
+                  struct HttpRequestParserConfig parser_config)
 {
     for (int i = 0; i < workers->num_threads; i++)
     {
@@ -51,6 +52,7 @@ void ThreadsStart(Router *router, Scheduler *scheduler, ThreadPool *workers)
             arg->scheduler = scheduler;
             arg->worker_number = i;
             arg->router = router;
+            arg->parser_config = parser_config;
             int check_thread =
                 pthread_create(&workers->pool[i], NULL, ThreadWorker, arg);
             if (check_thread != 0)

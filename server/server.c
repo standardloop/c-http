@@ -6,6 +6,7 @@
 #include <stdlib.h> // EXIT_FAILURE
 #include <string.h> // strlen()
 #include <string.h>
+#include <sys/_types/_u_int16_t.h>
 #include <sys/socket.h> // socket() bind() listen() accept() sockaddr
 #include <unistd.h>     // write() close()
 
@@ -36,7 +37,22 @@ static void httpServerSigHandler(int signum)
     GLOBAL_SERVER_RUNNING = false;
 }
 
-HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
+HTTPServer *HTTPServerDefaultInit(u_int16_t port)
+{
+    return HTTPServerInit(
+        (struct HTTPServerConfig){.port = port,
+                                  .num_threads = 4,
+                                  .max_request_queue_size = 10,
+                                  .parser_config =
+                                      {
+                                          .request_buffer_size = 1024,
+                                          .max_path_length = 2000,
+                                      }
+
+        });
+}
+
+HTTPServer *HTTPServerInit(struct HTTPServerConfig server_options)
 {
     int server_fd;
     struct sockaddr_in address;
@@ -57,7 +73,7 @@ HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
 
     address.sin_family = AF_INET;
     address.sin_addr.s_addr = INADDR_ANY;
-    address.sin_port = htons(port);
+    address.sin_port = htons(server_options.port);
 
     memset(address.sin_zero, '\0', sizeof address.sin_zero);
 
@@ -80,8 +96,7 @@ HTTPServer *HTTPServerInit(int port, int num_threads, int queue_buffer_size)
     http_server->server_fd = server_fd;
     http_server->address = address;
     http_server->addrlen = addrlen;
-    http_server->num_threads = num_threads;
-    http_server->queue_buffer_size = queue_buffer_size;
+    http_server->server_options = server_options;
 
     http_server->router = RouterInit();
     if (http_server->router == NULL)
@@ -114,19 +129,23 @@ int HTTPServerStart(HTTPServer *http_server)
     }
 
     int client_socket;
-    Scheduler *scheduler = SchedulerInit(FIFO, http_server->queue_buffer_size);
+    Scheduler *scheduler =
+        SchedulerInit(FIFO, http_server->server_options.max_request_queue_size);
     if (scheduler == NULL)
     {
         Log(FATAL, "[5XX]: Couldn't allocate memory to scheduler");
     }
     Log(TRACE, "Starting scheduler");
 
-    ThreadPool *thread_pool = ThreadPoolInit(http_server->num_threads);
+    ThreadPool *thread_pool =
+        ThreadPoolInit(http_server->server_options.num_threads);
     if (thread_pool == NULL)
     {
         Log(FATAL, "[5XX]: Couldn't allocate memory to thread_pool\n");
     }
-    ThreadsStart(http_server->router, scheduler, thread_pool);
+
+    ThreadsStart(http_server->router, scheduler, thread_pool,
+                 http_server->server_options.parser_config);
     Log(TRACE, "Starting threads");
     Log(INFO, "vist http://localhost:%d", ntohs(http_server->address.sin_port));
 

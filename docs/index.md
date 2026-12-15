@@ -2,19 +2,21 @@
 
 ## Classes
 
-| Name                                      | Description |
-| ----------------------------------------- | ----------- |
-| [`Route`](#route)                         |             |
-| [`Router`](#router)                       |             |
-| [`Scheduler`](#scheduler)                 |             |
-| [`ThreadArg`](#threadarg)                 |             |
-| [`RouteParam`](#routeparam)               |             |
-| [`RouteTable`](#routetable)               |             |
-| [`ThreadPool`](#threadpool)               |             |
-| [`HTTPServer`](#httpserver)               |             |
-| [`HTTPRequest`](#httprequest)             |             |
-| [`HTTPResponse`](#httpresponse)           |             |
-| [`HTTPRequestParser`](#httprequestparser) |             |
+| Name                                                  | Description |
+| ----------------------------------------------------- | ----------- |
+| [`Route`](#route)                                     |             |
+| [`Router`](#router)                                   |             |
+| [`Scheduler`](#scheduler)                             |             |
+| [`ThreadArg`](#threadarg)                             |             |
+| [`RouteParam`](#routeparam)                           |             |
+| [`RouteTable`](#routetable)                           |             |
+| [`ThreadPool`](#threadpool)                           |             |
+| [`HTTPServer`](#httpserver)                           |             |
+| [`HTTPRequest`](#httprequest)                         |             |
+| [`HTTPResponse`](#httpresponse)                       |             |
+| [`HTTPServerConfig`](#httpserverconfig)               |             |
+| [`HTTPRequestParser`](#httprequestparser)             |             |
+| [`HttpRequestParserConfig`](#httprequestparserconfig) |             |
 
 ## Macros
 
@@ -340,7 +342,15 @@ Route * GetRouteFromTable(RouteTable *, char *)
 ### HTTPServerInit
 
 ```cpp
-HTTPServer * HTTPServerInit(int, int, int)
+HTTPServer * HTTPServerInit(struct HTTPServerConfig server_options)
+```
+
+---
+
+### HTTPServerDefaultInit
+
+```cpp
+HTTPServer * HTTPServerDefaultInit(u_int16_t port)
 ```
 
 ---
@@ -388,7 +398,7 @@ void ThreadPoolFree(ThreadPool * thread_pool)
 ### ThreadsStart
 
 ```cpp
-void ThreadsStart(Router * router, Scheduler *, ThreadPool *)
+void ThreadsStart(Router * router, Scheduler *, ThreadPool *, struct HttpRequestParserConfig parser_config)
 ```
 
 ---
@@ -444,7 +454,7 @@ void * ThreadWorker(void * arg)
 ### HandleRequest
 
 ```cpp
-void HandleRequest(Router *, int)
+void HandleRequest(Router * router, int client_socket, struct HttpRequestParserConfig parser_config)
 ```
 
 ---
@@ -476,7 +486,7 @@ void SendResponse(HTTPResponse *)
 ### HTTPRequestParserInit
 
 ```cpp
-HTTPRequestParser * HTTPRequestParserInit()
+HTTPRequestParser * HTTPRequestParserInit(struct HttpRequestParserConfig config)
 ```
 
 ---
@@ -732,12 +742,13 @@ struct ThreadArg
 
 ### Public Attributes
 
-| Return         | Name                              | Description |
-| -------------- | --------------------------------- | ----------- |
-| `Scheduler *`  | [`scheduler`](#scheduler-1)       |             |
-| `ThreadPool *` | [`workers`](#workers)             |             |
-| `int`          | [`worker_number`](#worker_number) |             |
-| `Router *`     | [`router`](#router-1)             |             |
+| Return                           | Name                              | Description |
+| -------------------------------- | --------------------------------- | ----------- |
+| `Scheduler *`                    | [`scheduler`](#scheduler-1)       |             |
+| `ThreadPool *`                   | [`workers`](#workers)             |             |
+| `int`                            | [`worker_number`](#worker_number) |             |
+| `Router *`                       | [`router`](#router-1)             |             |
+| `struct HttpRequestParserConfig` | [`parser_config`](#parser_config) |             |
 
 ---
 
@@ -769,6 +780,14 @@ int worker_number
 
 ```cpp
 Router * router
+```
+
+---
+
+#### parser_config
+
+```cpp
+struct HttpRequestParserConfig parser_config
 ```
 
 ## RouteParam
@@ -929,14 +948,13 @@ struct HTTPServer
 
 ### Public Attributes
 
-| Return               | Name                                      | Description |
-| -------------------- | ----------------------------------------- | ----------- |
-| `int`                | [`server_fd`](#server_fd)                 |             |
-| `struct sockaddr_in` | [`address`](#address)                     |             |
-| `int`                | [`addrlen`](#addrlen)                     |             |
-| `int`                | [`num_threads`](#num_threads-1)           |             |
-| `int`                | [`queue_buffer_size`](#queue_buffer_size) |             |
-| `Router *`           | [`router`](#router-2)                     |             |
+| Return                    | Name                                | Description |
+| ------------------------- | ----------------------------------- | ----------- |
+| `int`                     | [`server_fd`](#server_fd)           |             |
+| `struct sockaddr_in`      | [`address`](#address)               |             |
+| `int`                     | [`addrlen`](#addrlen)               |             |
+| `struct HTTPServerConfig` | [`server_options`](#server_options) |             |
+| `Router *`                | [`router`](#router-2)               |             |
 
 ---
 
@@ -964,18 +982,10 @@ int addrlen
 
 ---
 
-#### num_threads
+#### server_options
 
 ```cpp
-int num_threads
-```
-
----
-
-#### queue_buffer_size
-
-```cpp
-int queue_buffer_size
+struct HTTPServerConfig server_options
 ```
 
 ---
@@ -998,6 +1008,7 @@ struct HTTPRequest
 | ----------------- | ----------------------------------- | ----------- |
 | `int`             | [`client_socket`](#client_socket)   |             |
 | `enum HTTPMethod` | [`method`](#method-1)               |             |
+| `char *`          | [`full_path`](#full_path)           |             |
 | `char *`          | [`path`](#path)                     |             |
 | `HashMap *`       | [`query_params`](#query_params)     |             |
 | `char *`          | [`version`](#version)               |             |
@@ -1021,6 +1032,14 @@ int client_socket
 
 ```cpp
 enum HTTPMethod method
+```
+
+---
+
+#### full_path
+
+```cpp
+char * full_path
 ```
 
 ---
@@ -1143,6 +1162,53 @@ HashMap * headers
 char * body
 ```
 
+## HTTPServerConfig
+
+```cpp
+struct HTTPServerConfig
+```
+
+### Public Attributes
+
+| Return                           | Name                                                | Description |
+| -------------------------------- | --------------------------------------------------- | ----------- |
+| `u_int16_t`                      | [`port`](#port-1)                                   |             |
+| `u_int16_t`                      | [`num_threads`](#num_threads-1)                     |             |
+| `u_int16_t`                      | [`max_request_queue_size`](#max_request_queue_size) |             |
+| `struct HttpRequestParserConfig` | [`parser_config`](#parser_config-1)                 |             |
+
+---
+
+#### port
+
+```cpp
+u_int16_t port
+```
+
+---
+
+#### num_threads
+
+```cpp
+u_int16_t num_threads
+```
+
+---
+
+#### max_request_queue_size
+
+```cpp
+u_int16_t max_request_queue_size
+```
+
+---
+
+#### parser_config
+
+```cpp
+struct HttpRequestParserConfig parser_config
+```
+
 ## HTTPRequestParser
 
 ```cpp
@@ -1151,13 +1217,14 @@ struct HTTPRequestParser
 
 ### Public Attributes
 
-| Return                        | Name                              | Description |
-| ----------------------------- | --------------------------------- | ----------- |
-| `enum HTTPRequestParserState` | [`state`](#state)                 |             |
-| `size_t`                      | [`buffer_cursor`](#buffer_cursor) |             |
-| `DynString *`                 | [`hold`](#hold)                   |             |
-| `size_t`                      | [`hold_cursor`](#hold_cursor)     |             |
-| `char *`                      | [`header_key`](#header_key)       |             |
+| Return                           | Name                              | Description |
+| -------------------------------- | --------------------------------- | ----------- |
+| `enum HTTPRequestParserState`    | [`state`](#state)                 |             |
+| `size_t`                         | [`buffer_cursor`](#buffer_cursor) |             |
+| `DynString *`                    | [`hold`](#hold)                   |             |
+| `size_t`                         | [`hold_cursor`](#hold_cursor)     |             |
+| `char *`                         | [`header_key`](#header_key)       |             |
+| `struct HttpRequestParserConfig` | [`config`](#config)               |             |
 
 ---
 
@@ -1197,4 +1264,41 @@ size_t hold_cursor
 
 ```cpp
 char * header_key
+```
+
+---
+
+#### config
+
+```cpp
+struct HttpRequestParserConfig config
+```
+
+## HttpRequestParserConfig
+
+```cpp
+struct HttpRequestParserConfig
+```
+
+### Public Attributes
+
+| Return      | Name                                          | Description |
+| ----------- | --------------------------------------------- | ----------- |
+| `u_int16_t` | [`request_buffer_size`](#request_buffer_size) |             |
+| `u_int16_t` | [`max_path_length`](#max_path_length)         |             |
+
+---
+
+#### request_buffer_size
+
+```cpp
+u_int16_t request_buffer_size
+```
+
+---
+
+#### max_path_length
+
+```cpp
+u_int16_t max_path_length
 ```

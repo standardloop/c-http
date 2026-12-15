@@ -5,6 +5,7 @@
 #include <netinet/in.h> // sockaddr_in
 #include <standardloop/collections.h>
 #include <stdbool.h>
+#include <sys/_types/_u_int16_t.h>
 
 #define BUFFER_SIZE 1024
 #define MAX_LINE_LENGTH 50
@@ -123,6 +124,7 @@ typedef struct
 {
     int client_socket;
     enum HTTPMethod method;
+    char *full_path;
     char *path;
     HashMap *query_params;
     char *version;  // 1.1
@@ -201,20 +203,36 @@ extern int AddRouteToTable(RouteTable *, char *, RouteHandler *);
 
 extern Route *GetRouteFromTable(RouteTable *, char *);
 
+struct HttpRequestParserConfig
+{
+    u_int16_t request_buffer_size;
+    u_int16_t max_path_length;
+};
+
+struct HTTPServerConfig
+{
+    u_int16_t port;
+    u_int16_t num_threads;
+    u_int16_t max_request_queue_size;
+    struct HttpRequestParserConfig parser_config;
+};
+
 typedef struct
 {
     int server_fd;
     struct sockaddr_in address;
     int addrlen;
-    int num_threads;
-    int queue_buffer_size;
+
+    struct HTTPServerConfig server_options;
+
     Router *router;
 
     // FIXME do we need more?
     // RouteTable *_table;
 } HTTPServer;
 
-extern HTTPServer *HTTPServerInit(int, int, int);
+extern HTTPServer *HTTPServerInit(struct HTTPServerConfig server_options);
+extern HTTPServer *HTTPServerDefaultInit(u_int16_t port);
 extern void HTTPServerFree(HTTPServer *);
 extern int HTTPServerStart(HTTPServer *);
 
@@ -247,7 +265,8 @@ typedef struct
 extern ThreadPool *ThreadPoolInit(int);
 extern void ThreadPoolShutdown(ThreadPool *thread_pool);
 extern void ThreadPoolFree(ThreadPool *thread_pool);
-extern void ThreadsStart(Router *router, Scheduler *, ThreadPool *);
+extern void ThreadsStart(Router *router, Scheduler *, ThreadPool *,
+                         struct HttpRequestParserConfig parser_config);
 extern Scheduler *SchedulerInit(enum ThreadPolicy, int);
 extern void ScheduleRequestToBeHandled(Scheduler *, ThreadPool *, int);
 extern void CompleteAlreadyScheduledRequests(Scheduler *, ThreadPool *);
@@ -260,12 +279,14 @@ typedef struct
     ThreadPool *workers;
     int worker_number;
     Router *router;
+    struct HttpRequestParserConfig parser_config;
 } ThreadArg;
 
 extern void *ThreadWorker(void *arg);
 
 ///
-extern void HandleRequest(Router *, int);
+extern void HandleRequest(Router *router, int client_socket,
+                          struct HttpRequestParserConfig parser_config);
 extern void HandleGenericError(int, enum HTTPCode);
 extern void HandleStaticPath(int client_socket, char *path);
 extern void SendResponse(HTTPResponse *);
@@ -299,9 +320,10 @@ typedef struct
     DynString *hold;
     size_t hold_cursor;
     char *header_key;
+    struct HttpRequestParserConfig config;
 } HTTPRequestParser;
 
-HTTPRequestParser *HTTPRequestParserInit();
+HTTPRequestParser *HTTPRequestParserInit(struct HttpRequestParserConfig config);
 extern void HTTPRequestParserFree(HTTPRequestParser *parser);
 enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser *parser,
                                                     HTTPRequest *request,

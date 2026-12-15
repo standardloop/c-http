@@ -139,7 +139,8 @@ enum HTTPMethod HTTPStrToMethod(char *method)
     return HTTPFAKE;
 }
 
-extern HTTPRequestParser *HTTPRequestParserInit()
+extern HTTPRequestParser *
+HTTPRequestParserInit(struct HttpRequestParserConfig config)
 {
     HTTPRequestParser *parser = malloc(sizeof(HTTPRequestParser));
     if (parser == NULL)
@@ -147,6 +148,8 @@ extern HTTPRequestParser *HTTPRequestParserInit()
         Log(FATAL, "no memory for creating HTTPRequestParser");
         return NULL;
     }
+    parser->config = config;
+
     parser->state = HTTPRequestParserStateStartStream;
     parser->hold = NULL; // will allocate if need
     parser->buffer_cursor = 0;
@@ -492,6 +495,11 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         {
             Log(FATAL, "TODO");
         }
+        else if (path_cursor > parser->config.max_path_length)
+        {
+            request->bail_resp_code = HTTPURITooLong;
+            return HTTPRequestParserReturnError;
+        }
         else if (i == buffer_len - 1)
         {
             maintainHTTPRequestParserState(parser, HTTPRequestParserStatePath);
@@ -502,7 +510,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         else if (buffer[i] == SPACE_CHAR)
         {
             Log(TRACE, "found space character after suspected path");
-            request->path = DynStringToCString(path);
+            request->full_path = DynStringToCString(path);
             DynStringFree(path);
 
             parser->buffer_cursor = i;

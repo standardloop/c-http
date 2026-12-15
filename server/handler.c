@@ -44,14 +44,15 @@ void SendResponse(HTTPResponse *resp)
     // (void)write(resp->client_socket, hello, strlen(hello));
 }
 
-extern void HandleRequest(Router *router, int client_socket)
+extern void HandleRequest(Router *router, int client_socket,
+                          struct HttpRequestParserConfig parser_config)
 {
     HTTPRequest *request = HTTPRequestInit();
     request->client_socket = client_socket;
     HTTPResponse *response = NULL;
     ssize_t valread;
-    char buffer[BUFFER_SIZE];
-    HTTPRequestParser *parser = HTTPRequestParserInit();
+    char buffer[parser_config.request_buffer_size];
+    HTTPRequestParser *parser = HTTPRequestParserInit(parser_config);
 
     while (ALWAYS)
     {
