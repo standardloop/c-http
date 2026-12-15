@@ -68,6 +68,8 @@ static void maintainHTTPRequestParserState(HTTPRequestParser *parser,
     }
 }
 
+#define HTTP_METHOD_MAX_LENGTH 7
+
 extern char *HTTPMethodToStr(enum HTTPMethod method)
 {
     switch (method)
@@ -528,25 +530,41 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
     {
         return HTTPRequestParserReturnError;
     }
-    DynString *method = DynStringDefaultInit();
-    if (method == NULL)
-    {
-        return HTTPRequestParserReturnError;
-    }
+    size_t i = parser->buffer_cursor;
 
-    size_t i = 0;
+    DynString *method = NULL;
+    size_t method_cursor;
+    if (parser->hold != NULL)
+    {
+        method = parser->hold;
+        parser->hold = NULL;
+        method_cursor = parser->hold_cursor;
+    }
+    else
+    {
+        method = DynStringDefaultInit();
+        method_cursor = 0;
+        if (method == NULL)
+        {
+            return HTTPRequestParserReturnError;
+        }
+    }
     while (ALWAYS)
     {
         if (buffer[i] == NULL_CHAR)
         {
             Log(FATAL, "TODO");
         }
+        else if (method_cursor > HTTP_METHOD_MAX_LENGTH)
+        {
+            request->bail_resp_code = HTTPMethodNotAllowed;
+            return HTTPRequestParserReturnError;
+        }
         else if (i == buffer_len - 1)
         {
-            maintainHTTPRequestParserState(parser,
-                                           HTTPRequestParserStateMethod);
-            // save dynstring
-            Log(FATAL, "TODO");
+            maintainHTTPRequestParserState(parser, HTTPRequestParserStatePath);
+            parser->hold = method;
+            parser->hold_cursor = method_cursor;
             return HTTPRequestParserReturnHungry;
         }
         else if (buffer[i] == SPACE_CHAR)
@@ -564,8 +582,9 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
             return handleHTTPRequestParserStatePath(parser, request, buffer,
                                                     buffer_len);
         }
-        DynStringAddCharAt(method, i, buffer[i]);
+        DynStringAddCharAt(method, method_cursor, buffer[i]);
         i++;
+        method_cursor++;
     }
 
     return HTTPRequestParserReturnError;
