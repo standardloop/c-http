@@ -23,13 +23,14 @@ extern HTTPRequest *HTTPRequestInit()
         return NULL;
     }
     request->client_socket = -1;
-    request->method = HTTPGET;
+    request->method = HTTPMethodGET;
     request->path = NULL;
     request->query_params = NULL;
     request->version = NULL;
     request->host = NULL;
     request->port = 0;
-    request->bail_resp_code = HTTPCodeBadGateway;
+    request->bail_resp_code =
+        HTTPCodeInitValue; // not a real code, but just a default
     request->headers = NULL;
     // request->body = NULL;
     request->path_params = NULL;
@@ -41,7 +42,7 @@ void HTTPRequestFree(HTTPRequest *request)
 {
     if (request != NULL)
     {
-        if (request->path != NULL)
+        if (request->full_path != NULL)
         {
             free(request->path);
         }
@@ -77,7 +78,7 @@ void HTTPRequestFree(HTTPRequest *request)
 
 void HTTPRequestPrint(HTTPRequest *request)
 {
-    if (request->method != HTTPFAKE)
+    if (request->method != HTTPMethodInit)
     {
         Log(DEBUG, "[METHOD]: %s", HTTPMethodToStr(request->method));
     }

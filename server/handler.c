@@ -108,8 +108,8 @@ extern void HandleRequest(Router *router, int client_socket,
                 switch (request->method)
                 {
                 // FIXME: treating HEAD and GET the same
-                case HTTPHEAD:
-                case HTTPGET:
+                case HTTPMethodHEAD:
+                case HTTPMethodGET:
                     if (router->get_table != NULL)
                     {
                         router_found = true;
@@ -117,23 +117,23 @@ extern void HandleRequest(Router *router, int client_socket,
                             GetRouteFromTable(router->get_table, request->path);
                     }
                     break;
-                case HTTPOPTIONS:
+                case HTTPMethodOPTIONS:
                     break;
-                case HTTPPOST:
+                case HTTPMethodPOST:
                     break;
-                case HTTPPUT:
+                case HTTPMethodPUT:
                     break;
-                case HTTPPATCH:
+                case HTTPMethodPATCH:
                     break;
-                case HTTPDELETE:
+                case HTTPMethodDELETE:
                     break;
-                case HTTPCONNECT:
+                case HTTPMethodCONNECT:
                     break;
-                case HTTPTRACE:
+                case HTTPMethodTRACE:
                     break;
-                case HTTPFAKE:
+                case HTTPMethodInit:
                 default:
-                    Log(INFO, "HTTPFAKE\n");
+                    Log(INFO, "HTTPMethodInit\n");
                     break;
                 }
                 if (!router_found)
@@ -173,7 +173,7 @@ extern void HandleRequest(Router *router, int client_socket,
 }
 
 // FIXME, mising headers
-void HandleGenericError(int client_socket, enum HTTPCode response_code)
+extern void HandleGenericError(int client_socket, enum HTTPCode response_code)
 {
     switch (response_code)
     {
@@ -199,7 +199,7 @@ void HandleGenericError(int client_socket, enum HTTPCode response_code)
     }
 }
 
-void HandleStaticPath(int client_socket, char *path)
+extern void HandleStaticPath(int client_socket, char *path)
 {
     Log(TRACE, "[handleStaticPath]");
 

@@ -142,6 +142,7 @@ tasks:
           "libstandardloop-util.dylib",
           "libstandardloop-collections.dylib",
           "libstandardloop-testing.dylib",
+          "libstandardloop-dynstring.dylib",
         ]
     cmds:
       - |

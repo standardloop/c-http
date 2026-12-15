@@ -105,16 +105,16 @@ extern char *HTTPStatusCodeToString(enum HTTPCode, bool);
 
 enum HTTPMethod
 {
-    HTTPGET,
-    HTTPHEAD,
-    HTTPPOST,
-    HTTPPUT,
-    HTTPDELETE,
-    HTTPCONNECT,
-    HTTPOPTIONS,
-    HTTPTRACE,
-    HTTPPATCH,
-    HTTPFAKE
+    HTTPMethodInit = 0,
+    HTTPMethodGET,
+    HTTPMethodHEAD,
+    HTTPMethodPOST,
+    HTTPMethodPUT,
+    HTTPMethodDELETE,
+    HTTPMethodCONNECT,
+    HTTPMethodOPTIONS,
+    HTTPMethodTRACE,
+    HTTPMethodPATCH,
 };
 
 extern char *HTTPMethodToStr(enum HTTPMethod);

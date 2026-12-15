@@ -262,7 +262,7 @@ Router *RouterInit()
         return NULL;
     }
     router->head_table = NULL;
-    router->get_table = InitRouteTable(HTTPGET, 10);
+    router->get_table = InitRouteTable(HTTPMethodGET, 10);
     router->options_table = NULL;
     router->post_table = NULL;
     router->put_table = NULL;
@@ -278,7 +278,7 @@ int AddRouteToTable(RouteTable *table, char *path,
                     RouteHandler *router_function)
 {
     // maybe need to check if path is correct syntax?
-    if (table == NULL || path == NULL || table->method == HTTPFAKE)
+    if (table == NULL || path == NULL || table->method == HTTPMethodInit)
     {
         return ROUTER_ERROR;
     }

@@ -139,18 +139,18 @@ enum HTTPCode
 enum HTTPMethod
 ```
 
-| Value         | Description |
-| ------------- | ----------- |
-| `HTTPGET`     |             |
-| `HTTPHEAD`    |             |
-| `HTTPPOST`    |             |
-| `HTTPPUT`     |             |
-| `HTTPDELETE`  |             |
-| `HTTPCONNECT` |             |
-| `HTTPOPTIONS` |             |
-| `HTTPTRACE`   |             |
-| `HTTPPATCH`   |             |
-| `HTTPFAKE`    |             |
+| Value               | Description |
+| ------------------- | ----------- |
+| `HTTPMethodInit`    |             |
+| `HTTPMethodGET`     |             |
+| `HTTPMethodHEAD`    |             |
+| `HTTPMethodPOST`    |             |
+| `HTTPMethodPUT`     |             |
+| `HTTPMethodDELETE`  |             |
+| `HTTPMethodCONNECT` |             |
+| `HTTPMethodOPTIONS` |             |
+| `HTTPMethodTRACE`   |             |
+| `HTTPMethodPATCH`   |             |
 
 ---
 

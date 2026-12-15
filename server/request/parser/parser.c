@@ -74,25 +74,25 @@ extern char *HTTPMethodToStr(enum HTTPMethod method)
 {
     switch (method)
     {
-    case HTTPGET:
+    case HTTPMethodGET:
         return "GET";
-    case HTTPHEAD:
+    case HTTPMethodHEAD:
         return "HEAD";
-    case HTTPPOST:
+    case HTTPMethodPOST:
         return "POST";
-    case HTTPPUT:
+    case HTTPMethodPUT:
         return "PUT";
-    case HTTPDELETE:
+    case HTTPMethodDELETE:
         return "DELETE";
-    case HTTPCONNECT:
+    case HTTPMethodCONNECT:
         return "CONNECT";
-    case HTTPOPTIONS:
+    case HTTPMethodOPTIONS:
         return "OPTIONS";
-    case HTTPTRACE:
+    case HTTPMethodTRACE:
         return "TRACE";
-    case HTTPPATCH:
+    case HTTPMethodPATCH:
         return "PATCH";
-    case HTTPFAKE:
+    case HTTPMethodInit:
     default:
         return NULL;
     }
@@ -102,41 +102,41 @@ enum HTTPMethod HTTPStrToMethod(char *method)
 {
     if (strcmp(method, "GET") == 0)
     {
-        return HTTPGET;
+        return HTTPMethodGET;
     }
     else if (strcmp(method, "HEAD") == 0)
     {
-        return HTTPHEAD;
+        return HTTPMethodHEAD;
     }
     else if (strcmp(method, "POST") == 0)
     {
-        return HTTPPOST;
+        return HTTPMethodPOST;
     }
     else if (strcmp(method, "PUT") == 0)
     {
-        return HTTPPUT;
+        return HTTPMethodPUT;
     }
     else if (strcmp(method, "DELETE") == 0)
     {
-        return HTTPDELETE;
+        return HTTPMethodDELETE;
     }
     else if (strcmp(method, "CONNECT") == 0)
     {
-        return HTTPCONNECT;
+        return HTTPMethodCONNECT;
     }
     else if (strcmp(method, "OPTIONS") == 0)
     {
-        return HTTPOPTIONS;
+        return HTTPMethodOPTIONS;
     }
     else if (strcmp(method, "TRACE") == 0)
     {
-        return HTTPTRACE;
+        return HTTPMethodTRACE;
     }
     else if (strcmp(method, "PATCH") == 0)
     {
-        return HTTPPATCH;
+        return HTTPMethodPATCH;
     }
-    return HTTPFAKE;
+    return HTTPMethodInit;
 }
 
 extern HTTPRequestParser *
@@ -584,7 +584,7 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
         {
             Log(TRACE, "found space character after suspected method");
             request->method = HTTPStrToMethod(DynStringToCString(method));
-            if (request->method == HTTPFAKE)
+            if (request->method == HTTPMethodInit)
             {
                 Log(FATAL, "TODO");
             }

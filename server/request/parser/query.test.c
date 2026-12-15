@@ -17,7 +17,7 @@ static void simpleTest()
     TestCaseVerify(true, "ensure full_path is not NULL", full_path != NULL);
     request_obj->full_path = full_path;
     HTTPRequestParseQueryParamsFromFullPath(request_obj);
-    TestCaseVerify(true, "ensure query_params is not NULL",
+    TestCaseVerify(true, "ensure query_params are not NULL",
                    request_obj->query_params != NULL);
     TestCaseVerify(
         true, "ensure query_params status has a value of open",

@@ -34,7 +34,7 @@ static void testSimpleGETRequest()
                    parser_return == HTTPRequestParserReturnDone);
 
     TestCaseVerify(true, "ensure http request method is GET",
-                   request_obj->method == HTTPGET);
+                   request_obj->method == HTTPMethodGET);
     TestCaseVerify(true, "ensure http request port is 8080",
                    request_obj->port == 8080);
     TestCaseVerify(true, "ensure http request path is /",
@@ -136,7 +136,7 @@ static void testLongPath()
                    parser_return == HTTPRequestParserReturnDone);
 
     TestCaseVerify(true, "ensure http request method is GET",
-                   request_obj->method == HTTPGET);
+                   request_obj->method == HTTPMethodGET);
     TestCaseVerify(true, "ensure http request port is 8080",
                    request_obj->port == 8080);
     TestCaseVerify(true, "ensure http request path is /",
