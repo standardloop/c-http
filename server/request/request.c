@@ -44,7 +44,7 @@ void HTTPRequestFree(HTTPRequest *request)
     {
         if (request->full_path != NULL)
         {
-            free(request->path);
+            free(request->full_path);
         }
         if (request->query_params != NULL)
         {
