@@ -203,10 +203,22 @@ extern int AddRouteToTable(RouteTable *, char *, RouteHandler *);
 
 extern Route *GetRouteFromTable(RouteTable *, char *);
 
+#define HTTP_REQUEST_PARSER_DEFAULT_CONFIG                              \
+    (struct HttpRequestParserConfig){.request_buffer_size = 1024,       \
+                                     .max_path_length = 2000,           \
+                                     .max_header_key_length = 256,      \
+                                     .max_header_value_length = 8192,   \
+                                     .max_headers_total_length = 65536, \
+                                     .max_header_count = 100}
+
 struct HttpRequestParserConfig
 {
     u_int16_t request_buffer_size;
     u_int16_t max_path_length;
+    u_int32_t max_header_key_length;
+    u_int32_t max_header_value_length;
+    u_int32_t max_headers_total_length;
+    u_int16_t max_header_count;
 };
 
 struct HTTPServerConfig

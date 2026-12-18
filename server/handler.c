@@ -11,8 +11,27 @@
 #include <unistd.h>     // write() close()
 
 #include "../http.h"
+#include <standardloop/collections.h>
 #include <standardloop/logger.h>
 #include <standardloop/util.h>
+
+static bool shouldKeepAlive(HTTPRequest *req)
+{
+    if (req->bail_resp_code == HTTPCodeBadRequest)
+    {
+        return false;
+    }
+
+    Item *connection_close = HashMapGet(req->headers, "Connection");
+    if (connection_close != NULL && connection_close->value != NULL &&
+        strcmp(connection_close->value, "close") == 0)
+    {
+        return false;
+    }
+
+    // HTTP/1.1: default is keep-alive
+    return true;
+}
 
 // Looks of work needed here
 void SendResponse(HTTPResponse *resp)
@@ -168,12 +187,13 @@ extern void HandleRequest(Router *router, int client_socket,
         }
     }
 
+    if (!shouldKeepAlive(request))
+    {
+        close(client_socket);
+    }
+
     HTTPRequestFree(request);
     HTTPResponseFree(response);
-    // TODO
-    // only close this if we need too
-    // need to check headers
-    close(client_socket);
 }
 
 // FIXME, mising headers

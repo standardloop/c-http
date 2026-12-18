@@ -43,13 +43,7 @@ HTTPServer *HTTPServerDefaultInit(u_int16_t port)
         (struct HTTPServerConfig){.port = port,
                                   .num_threads = 4,
                                   .max_request_queue_size = 10,
-                                  .parser_config =
-                                      {
-                                          .request_buffer_size = 1024,
-                                          .max_path_length = 2000,
-                                      }
-
-        });
+                                  HTTP_REQUEST_PARSER_DEFAULT_CONFIG});
 }
 
 HTTPServer *HTTPServerInit(struct HTTPServerConfig server_options)

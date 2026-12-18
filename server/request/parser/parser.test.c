@@ -7,12 +7,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DEFAULT_PARSER_CONFIG                                 \
-    (struct HttpRequestParserConfig)                          \
-    {                                                         \
-        .request_buffer_size = 1024, .max_path_length = 2000, \
-    }
-
 typedef struct
 {
     const char *data;
@@ -68,6 +62,11 @@ static const char *chunkIterNext(ChunkIter *it)
     HTTPRequestParserFree(parser); \
     HTTPRequestFree(request_obj);
 
+#define CLEANUP_NON_CHUNKED_TEST   \
+    free(buffer);                  \
+    HTTPRequestParserFree(parser); \
+    HTTPRequestFree(request_obj);
+
 static void testSimpleGETRequest()
 {
     char *buffer =
@@ -81,7 +80,8 @@ static void testSimpleGETRequest()
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
                    request_obj != NULL);
 
-    HTTPRequestParser *parser = HTTPRequestParserInit(DEFAULT_PARSER_CONFIG);
+    HTTPRequestParser *parser =
+        HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
     TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
                    parser != NULL);
 
@@ -111,9 +111,7 @@ static void testSimpleGETRequest()
         request_obj->headers != NULL &&
             strcmp("curl/8.7.1",
                    HashMapGet(request_obj->headers, "User-Agent")->value) == 0);
-    free(buffer);
-    HTTPRequestParserFree(parser);
-    HTTPRequestFree(request_obj);
+    CLEANUP_NON_CHUNKED_TEST
 }
 
 static void testPathIsTooLong()
@@ -209,13 +207,13 @@ static void testLongPath()
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
                    request_obj != NULL);
 
-    // set max_path to be 20 to test if parser will return an error and set bail
-    // to 414
-    HTTPRequestParser *parser =
-        HTTPRequestParserInit((struct HttpRequestParserConfig){
-            .request_buffer_size = 1024,
-            .max_path_length = 34464,
-        });
+    HTTPRequestParser *parser = HTTPRequestParserInit(
+        (struct HttpRequestParserConfig){.request_buffer_size = 1024,
+                                         .max_path_length = 34464,
+                                         .max_header_key_length = 256,
+                                         .max_header_value_length = 8192,
+                                         .max_headers_total_length = 65536,
+                                         .max_header_count = 100});
     TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
                    parser != NULL);
 
@@ -321,7 +319,8 @@ static void testInValidVersionLowercase()
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
                    request_obj != NULL);
 
-    HTTPRequestParser *parser = HTTPRequestParserInit(DEFAULT_PARSER_CONFIG);
+    HTTPRequestParser *parser =
+        HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
     TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
                    parser != NULL);
 
@@ -333,9 +332,7 @@ static void testInValidVersionLowercase()
     TestCaseVerify(true, "ensure http request is 404",
                    request_obj->bail_resp_code == HTTPCodeBadRequest);
 
-    free(buffer);
-    HTTPRequestParserFree(parser);
-    HTTPRequestFree(request_obj);
+    CLEANUP_NON_CHUNKED_TEST
 }
 
 static void testInValidVersionTooLong()
@@ -352,7 +349,8 @@ static void testInValidVersionTooLong()
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
                    request_obj != NULL);
 
-    HTTPRequestParser *parser = HTTPRequestParserInit(DEFAULT_PARSER_CONFIG);
+    HTTPRequestParser *parser =
+        HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
     TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
                    parser != NULL);
 
@@ -364,9 +362,7 @@ static void testInValidVersionTooLong()
     TestCaseVerify(true, "ensure http request is 404",
                    request_obj->bail_resp_code == HTTPCodeBadRequest);
 
-    free(buffer);
-    HTTPRequestParserFree(parser);
-    HTTPRequestFree(request_obj);
+    CLEANUP_NON_CHUNKED_TEST
 }
 
 static void testInvalidVersion()
@@ -377,6 +373,8 @@ static void testInvalidVersion()
 
 static void testErrors()
 {
+    // request only contains method and nothing is left
+
     // 414 URI too long
     testPathIsTooLong();
 

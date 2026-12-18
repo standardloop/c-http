@@ -52,6 +52,19 @@
 #define ROUTER_ERROR -1
 ```
 
+---
+
+### HTTP_REQUEST_PARSER_DEFAULT_CONFIG
+
+```cpp
+#define HTTP_REQUEST_PARSER_DEFAULT_CONFIG (struct HttpRequestParserConfig){.request_buffer_size = 1024,       \
+                                 .max_path_length = 2000,           \
+                                 .max_header_key_length = 256,      \
+                                 .max_header_value_length = 8192,   \
+                                 .max_headers_total_length = 65536, \
+                                 .max_header_count = 100}
+```
+
 ## Enumerations
 
 ---
@@ -1299,10 +1312,14 @@ struct HttpRequestParserConfig
 
 ### Public Attributes
 
-| Return      | Name                                          | Description |
-| ----------- | --------------------------------------------- | ----------- |
-| `u_int16_t` | [`request_buffer_size`](#request_buffer_size) |             |
-| `u_int16_t` | [`max_path_length`](#max_path_length)         |             |
+| Return      | Name                                                    | Description |
+| ----------- | ------------------------------------------------------- | ----------- |
+| `u_int16_t` | [`request_buffer_size`](#request_buffer_size)           |             |
+| `u_int16_t` | [`max_path_length`](#max_path_length)                   |             |
+| `u_int32_t` | [`max_header_key_length`](#max_header_key_length)       |             |
+| `u_int32_t` | [`max_header_value_length`](#max_header_value_length)   |             |
+| `u_int32_t` | [`max_headers_total_length`](#max_headers_total_length) |             |
+| `u_int16_t` | [`max_header_count`](#max_header_count)                 |             |
 
 ---
 
@@ -1318,4 +1335,36 @@ u_int16_t request_buffer_size
 
 ```cpp
 u_int16_t max_path_length
+```
+
+---
+
+#### max_header_key_length
+
+```cpp
+u_int32_t max_header_key_length
+```
+
+---
+
+#### max_header_value_length
+
+```cpp
+u_int32_t max_header_value_length
+```
+
+---
+
+#### max_headers_total_length
+
+```cpp
+u_int32_t max_headers_total_length
+```
+
+---
+
+#### max_header_count
+
+```cpp
+u_int16_t max_header_count
 ```
