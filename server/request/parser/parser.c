@@ -416,6 +416,11 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
         {
             Log(FATAL, "TODO");
         }
+        else if (version_cursor > 8)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
         // -2 to save room for peaking
         else if (i == buffer_len - 2)
         {
@@ -438,13 +443,19 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
 
             // Log(TRACE, "found \\r\\n after suspected version");
             // DynStringPrint(version);
-            fflush(stdout);
+            // fflush(stdout);
             request->version = DynStringToCString(version);
             DynStringFree(version);
             parser->buffer_cursor = i;
             // Log(FATAL, "TODO");
             parser->state = HTTPRequestParserStateHeaderKey;
             httpRequestParserResetHolder(parser);
+
+            if (!IsHTTPVersionValid(request->version, strlen(request->version)))
+            {
+                request->bail_resp_code = HTTPCodeBadRequest;
+                return HTTPRequestParserReturnError;
+            }
 
             return handleHTTPRequestParserStateHeaderKey(parser, request,
                                                          buffer, buffer_len);

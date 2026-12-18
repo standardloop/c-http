@@ -170,6 +170,9 @@ extern void HandleRequest(Router *router, int client_socket,
 
     HTTPRequestFree(request);
     HTTPResponseFree(response);
+    // TODO
+    // only close this if we need too
+    // need to check headers
     close(client_socket);
 }
 

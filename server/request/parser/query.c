@@ -1,5 +1,4 @@
 #include "../../../http.h"
-#include <_time.h>
 #include <assert.h>
 #include <standardloop/collections.h>
 #include <standardloop/dynstring.h>

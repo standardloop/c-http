@@ -13,6 +13,7 @@ int main(void)
     TestingInit();
     TestHTTPRequestParser();
     TestHTTPRequestParseQueryParamsFromFullPath();
+    TestIsHTTPVersionValid();
     TestingTearDown();
 
     //     int port = atoi(GetEnv("PORT", "8080"));

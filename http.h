@@ -339,4 +339,12 @@ extern void HTTPRequestParseQueryParamsFromFullPath(HTTPRequest *request);
 /// @cond INTERNAL
 extern void TestHTTPRequestParseQueryParamsFromFullPath();
 /// @endcond
+
+// version
+extern bool IsHTTPVersionValid(char *version, size_t version_length);
+
+/// @cond INTERNAL
+extern void TestIsHTTPVersionValid();
+/// @endcond
+
 #endif

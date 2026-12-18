@@ -290,7 +290,6 @@ static void testLongPath()
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                 "aaa") == 0);
-    printf("JOSH: %s\n", request_obj->full_path);
     TestCaseVerify(true, "ensure http request version is 1.1",
                    request_obj->version &&
                        strcmp(request_obj->version, "HTTP/1.1") == 0);
@@ -308,10 +307,45 @@ static void testLongPath()
     CLEANUP_CHUNKED_TEST
 }
 
+static void testInvalidVersion()
+{
+    // invalid version, http is lowercase instead of UPPERCASE
+    char *buffer =
+        StringInit("GET / http/1.1\r\nHost: localhost:8080\r\nUser-Agent: curl/"
+                   "8.7.1\r\nAccept: */*\r\n\r\n");
+    TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
+
+    size_t buffer_len = strlen(buffer);
+
+    HTTPRequest *request_obj = HTTPRequestInit();
+    TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
+                   request_obj != NULL);
+
+    HTTPRequestParser *parser = HTTPRequestParserInit(DEFAULT_PARSER_CONFIG);
+    TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
+                   parser != NULL);
+
+    enum HTTPRequestParserReturn parser_return =
+        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+
+    TestCaseVerify(true, "ensure parser_return is error",
+                   parser_return == HTTPRequestParserReturnError);
+    TestCaseVerify(true, "ensure http request is 404",
+                   request_obj->bail_resp_code == HTTPCodeBadRequest);
+
+    free(buffer);
+    HTTPRequestParserFree(parser);
+    HTTPRequestFree(request_obj);
+}
+
 static void testErrors()
 {
-    // 414
+    // 414 URI too long
     testPathIsTooLong();
+
+    // test invalid version
+    // 400 Bad Request
+    testInvalidVersion();
 }
 
 static void testParserShouldBeHappy()

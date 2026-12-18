@@ -514,6 +514,14 @@ enum HTTPRequestParserReturn HTTPRequestParserParse(HTTPRequestParser * parser, 
 void HTTPRequestParseQueryParamsFromFullPath(HTTPRequest * request)
 ```
 
+---
+
+### IsHTTPVersionValid
+
+```cpp
+bool IsHTTPVersionValid(char * version, size_t version_length)
+```
+
 ## Variables
 
 ---
