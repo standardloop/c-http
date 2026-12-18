@@ -7,6 +7,12 @@
 #include <stdio.h>
 #include <string.h>
 
+#define ASSERT_HEADER(key, expected_val)                                    \
+    TestCaseVerify(true, "ensure header " key " is correct",                \
+                   request_obj->headers != NULL &&                          \
+                       strcmp(HashMapGet(request_obj->headers, key)->value, \
+                              expected_val) == 0);
+
 typedef struct
 {
     const char *data;
@@ -101,16 +107,10 @@ static void testSimpleGETRequest()
     TestCaseVerify(true, "ensure http request version is 1.1",
                    request_obj->version &&
                        strcmp(request_obj->version, "HTTP/1.1") == 0);
-    TestCaseVerify(
-        true, "Ensure host header is correct",
-        request_obj->headers != NULL &&
-            strcmp("localhost:8080",
-                   HashMapGet(request_obj->headers, "Host")->value) == 0);
-    TestCaseVerify(
-        true, "Ensure user agent header is correct",
-        request_obj->headers != NULL &&
-            strcmp("curl/8.7.1",
-                   HashMapGet(request_obj->headers, "User-Agent")->value) == 0);
+
+    ASSERT_HEADER("Host", "localhost:8080");
+    ASSERT_HEADER("User-Agent", "curl/8.7.1");
+
     CLEANUP_NON_CHUNKED_TEST
 }
 
@@ -291,16 +291,8 @@ static void testLongPath()
     TestCaseVerify(true, "ensure http request version is 1.1",
                    request_obj->version &&
                        strcmp(request_obj->version, "HTTP/1.1") == 0);
-    TestCaseVerify(
-        true, "Ensure host header is correct",
-        request_obj->headers != NULL &&
-            strcmp("localhost:8080",
-                   HashMapGet(request_obj->headers, "Host")->value) == 0);
-    TestCaseVerify(
-        true, "Ensure user agent header is correct",
-        request_obj->headers != NULL &&
-            strcmp("curl/8.7.1",
-                   HashMapGet(request_obj->headers, "User-Agent")->value) == 0);
+    ASSERT_HEADER("Host", "localhost:8080");
+    ASSERT_HEADER("User-Agent", "curl/8.7.1");
 
     CLEANUP_CHUNKED_TEST
 }
@@ -359,7 +351,7 @@ static void testInValidVersionTooLong()
 
     TestCaseVerify(true, "ensure parser_return is error",
                    parser_return == HTTPRequestParserReturnError);
-    TestCaseVerify(true, "ensure http request is 404",
+    TestCaseVerify(true, "ensure http request is 400",
                    request_obj->bail_resp_code == HTTPCodeBadRequest);
 
     CLEANUP_NON_CHUNKED_TEST
@@ -480,6 +472,69 @@ static void testHeaderValueTooLong()
     CLEANUP_NON_CHUNKED_TEST
 }
 
+static void testAnotherGETRequest()
+{
+    char *buffer = StringInit(
+        "GET /api/v2/users/42/orders?status=shipped&sort=date_desc&limit=25 "
+        "HTTP/1.1\r\n"
+        "Host: localhost:8080\r\n"
+        "User-Agent: curl/8.7.1\r\n"
+        "Accept: application/json\r\n"
+        "Accept-Language: en-US,en;q=0.9\r\n"
+        "Accept-Encoding: gzip, deflate\r\n"
+        "Authorization: Bearer "
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.abc123\r\n"
+        "Cache-Control: no-cache\r\n"
+        "Connection: keep-alive\r\n"
+        "X-Request-ID: 7f3c2a9e-5b1d-4e8a-9c6f-0d2b4a8e1f37\r\n"
+        "\r\n");
+    TestCaseVerify(true, "Ensure buffer is not NULL", buffer != NULL);
+
+    size_t buffer_len = strlen(buffer);
+
+    HTTPRequest *request_obj = HTTPRequestInit();
+    TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
+                   request_obj != NULL);
+
+    HTTPRequestParser *parser =
+        HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
+    TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
+                   parser != NULL);
+
+    enum HTTPRequestParserReturn parser_return =
+        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+
+    TestCaseVerify(true, "ensure parser_return is done",
+                   parser_return == HTTPRequestParserReturnDone);
+
+    TestCaseVerify(true, "ensure http request method is GET",
+                   request_obj->method == HTTPMethodGET);
+    TestCaseVerify(false, "ensure http request port is 8080",
+                   request_obj->port == 8080);
+    TestCaseVerify(
+        true, "ensure http request full_path is correct",
+        request_obj->full_path != NULL &&
+            strcmp(request_obj->full_path,
+                   "/api/v2/users/42/"
+                   "orders?status=shipped&sort=date_desc&limit=25") == 0);
+    TestCaseVerify(true, "ensure http request version is 1.1",
+                   request_obj->version &&
+                       strcmp(request_obj->version, "HTTP/1.1") == 0);
+
+    ASSERT_HEADER("Host", "localhost:8080");
+    ASSERT_HEADER("User-Agent", "curl/8.7.1");
+    ASSERT_HEADER("Accept", "application/json");
+    ASSERT_HEADER("Accept-Language", "en-US,en;q=0.9");
+    ASSERT_HEADER("Accept-Encoding", "gzip, deflate");
+    ASSERT_HEADER("Authorization",
+                  "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.abc123");
+    ASSERT_HEADER("Cache-Control", "no-cache");
+    ASSERT_HEADER("Connection", "keep-alive");
+    ASSERT_HEADER("X-Request-ID", "7f3c2a9e-5b1d-4e8a-9c6f-0d2b4a8e1f37");
+
+    CLEANUP_NON_CHUNKED_TEST
+}
+
 static void testHeadersErrors()
 {
     testHeaderKeyTooLong();
@@ -503,6 +558,7 @@ static void testParserShouldBeHappy()
 {
     testSimpleGETRequest();
     testLongPath();
+    testAnotherGETRequest();
 }
 
 extern void TestHTTPRequestParser()

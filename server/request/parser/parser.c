@@ -275,41 +275,40 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
                 request->headers = HashMapInitDefault();
                 if (request->headers == NULL)
                 {
-                    Log(FATAL, "TODO");
+                    Log(FATAL, "no memory for hashmap for headers TODO");
                 }
             }
 
+            Log(TRACE, "inserting into headers map... {%s: %s}",
+                parser->header_key, header_value->value);
+            HashMapInsert(request->headers, parser->header_key,
+                          ItemInit(DynStringToCString(header_value),
+                                   &SL_COLLECTIONS_TYPE_STRING,
+                                   &ITEM_VALUE_STRING_DEFAULT_OPERATIONS));
+            parser->header_key = NULL;
+            DynStringFree(header_value);
+            parser->buffer_cursor = i;
+            parser->state = HTTPRequestParserStateHeaderKey;
+            httpRequestParserResetHolder(parser);
+
+            if (HashMapTotalEntriesCount(request->headers) >
+                parser->config.max_header_count)
+            {
+                request->bail_resp_code = HTTPCodeRequestHeaderFieldsTooLarge;
+                return HTTPRequestParserReturnError;
+            }
+
+            // this needs a lot of testing
+            // example, can too far
             if (buffer[i] == CARRIAGE_CHAR && buffer[i + 1] == NEWLINE_CHAR)
             {
-                // need to know to handle body or not WIP
                 parser->state = HTTPRequestParserStateEndStream;
                 return handleHTTPRequestParserStateEndStream(
                     parser, request, buffer, buffer_len);
             }
-            else
-            {
-                // Log(TRACE, "inserting into headers map");
-                HashMapInsert(request->headers, parser->header_key,
-                              ItemInit(DynStringToCString(header_value),
-                                       &SL_COLLECTIONS_TYPE_STRING,
-                                       &ITEM_VALUE_STRING_DEFAULT_OPERATIONS));
-                parser->header_key = NULL;
-                DynStringFree(header_value);
-                parser->buffer_cursor = i;
-                parser->state = HTTPRequestParserStateHeaderKey;
-                httpRequestParserResetHolder(parser);
 
-                if (HashMapTotalEntriesCount(request->headers) >
-                    parser->config.max_header_count)
-                {
-                    request->bail_resp_code =
-                        HTTPCodeRequestHeaderFieldsTooLarge;
-                    return HTTPRequestParserReturnError;
-                }
-
-                return handleHTTPRequestParserStateHeaderKey(
-                    parser, request, buffer, buffer_len);
-            }
+            return handleHTTPRequestParserStateHeaderKey(parser, request,
+                                                         buffer, buffer_len);
         }
         DynStringAddCharAt(header_value, header_value_cursor, buffer[i]);
         i++;
