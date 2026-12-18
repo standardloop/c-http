@@ -211,7 +211,8 @@ enum HTTPRequestParserState
 | `HTTPRequestParserStateHeaderValue` |             |
 | `HTTPRequestParserStateLineFeedEnd` |             |
 | `HTTPRequestParserStateNewLineEnd`  |             |
-| `HTTPRequestParserStateBody`        |             |
+| `HTTPRequestParserStateBodyFixed`   |             |
+| `HTTPRequestParserStateBodyChunked` |             |
 | `HTTPRequestParserStateEndStream`   |             |
 | `HTTPRequestParserStateError`       |             |
 

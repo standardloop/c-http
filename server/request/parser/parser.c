@@ -51,10 +51,15 @@ static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
                                        HTTPRequest *request, char *buffer,
                                        size_t buffer_len);
-// static enum HTTPRequestParserReturn
-// handleHTTPRequestParserStateBody(HTTPRequestParser *parser,
-//                                  HTTPRequest *request, char *buffer,
-//                                  size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateBodyFixed(HTTPRequestParser *parser,
+                                      HTTPRequest *request, char *buffer,
+                                      size_t buffer_len);
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateBodyChunked(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len);
 static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateEndStream(HTTPRequestParser *parser,
                                       HTTPRequest *request, char *buffer,
@@ -240,6 +245,32 @@ handleHTTPRequestParserStateEndStream(HTTPRequestParser *parser,
 }
 
 static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateBodyFixed(HTTPRequestParser *parser,
+                                      HTTPRequest *request, char *buffer,
+                                      size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateBodyFixed);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    return 0;
+}
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateBodyChunked(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateBodyChunked);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    return 0;
+}
+
+static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
                                        HTTPRequest *request, char *buffer,
                                        size_t buffer_len)
@@ -265,24 +296,39 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
             return HTTPRequestParserReturnError;
         }
     }
+    parser->buffer_cursor = 0;
 
-    // don't think we need this
-    // if (parser->buffer_cursor == buffer_len - 1)
-    // {
-    //     parser->hold_linefeed_newline = NEWLINE_CHAR;
-    //     return HTTPRequestParserReturnHungry;
-    // }
-    parser->buffer_cursor++;
-    // check if have a body
-    if (false)
+    bool found_chunked = false;
+    bool found_content_length = false;
+    Item *chunked_check = HashMapGet(request->headers, "Transfer-Encoding");
+    Item *content_length = HashMapGet(request->headers, "Content-Length");
+    if (chunked_check != NULL && chunked_check->value != NULL &&
+        strcmp(chunked_check->value, "Chunked") == 0)
     {
-        // if (buffer[parser->buffer_cursor] == NULL_CHAR)
-        // {
-        //     parser->state = handleHTTPRequestParserStateBody;
-        //     parser->hold_linefeed_newline = NULL_CHAR;
-        //     return handleHTTPRequestParserStateBody(parser, request, buffer,
-        //                                             buffer_len);
-        // }
+        found_chunked = true;
+    }
+    // need one more && to check if the content_length is valid
+    if (content_length != NULL && content_length->value != NULL)
+    {
+        found_content_length = true;
+    }
+
+    if (found_chunked && found_content_length)
+    {
+        request->bail_resp_code = HTTPCodeBadRequest;
+        return HTTPRequestParserReturnError;
+    }
+    else if (found_chunked)
+    {
+        parser->state = HTTPRequestParserStateBodyChunked;
+        return handleHTTPRequestParserStateBodyChunked(parser, request, buffer,
+                                                       buffer_len);
+    }
+    else if (found_content_length)
+    {
+        parser->state = HTTPRequestParserStateBodyFixed;
+        return handleHTTPRequestParserStateBodyFixed(parser, request, buffer,
+                                                     buffer_len);
     }
     else
     {
