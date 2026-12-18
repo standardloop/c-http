@@ -14,7 +14,7 @@ int main(void)
     TestHTTPRequestParser();
     TestHTTPRequestParseQueryParamsFromFullPath();
     TestingTearDown();
-    //
+
     //     int port = atoi(GetEnv("PORT", "8080"));
     //     struct LoggerOptions options = {.log_level = TRACE,
     //                                     .log_type = STANDARD_FMT,

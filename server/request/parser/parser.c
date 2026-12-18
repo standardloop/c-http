@@ -462,6 +462,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
                                  size_t buffer_len)
 {
     // ENTER_FUNC
+    // printf("JOSH: %d\n", (int)buffer_len);
     assert(parser->state == HTTPRequestParserStatePath);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -503,6 +504,9 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         else if (i == buffer_len - 1)
         {
             maintainHTTPRequestParserState(parser, HTTPRequestParserStatePath);
+            // maybe we can move this code down more?
+            DynStringAddCharAt(path, path_cursor, buffer[i]);
+            path_cursor++;
             parser->hold = path;
             parser->hold_cursor = path_cursor;
             return HTTPRequestParserReturnHungry;
@@ -512,8 +516,8 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
             // Log(TRACE, "found space character after suspected path");
             request->full_path = DynStringToCString(path);
 
-            // pass request in because we need to modify the bail response code
-            // if have an issue
+            // pass request in because we need to modify the bail response
+            // code if have an issue
             HTTPRequestParseQueryParamsFromFullPath(request);
 
             DynStringFree(path);
