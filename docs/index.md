@@ -205,8 +205,12 @@ enum HTTPRequestParserState
 | `HTTPRequestParserStateMethod`      |             |
 | `HTTPRequestParserStatePath`        |             |
 | `HTTPRequestParserStateVersion`     |             |
+| `HTTPRequestParserStateLineFeed`    |             |
+| `HTTPRequestParserStateNewLine`     |             |
 | `HTTPRequestParserStateHeaderKey`   |             |
 | `HTTPRequestParserStateHeaderValue` |             |
+| `HTTPRequestParserStateLineFeedEnd` |             |
+| `HTTPRequestParserStateNewLineEnd`  |             |
 | `HTTPRequestParserStateBody`        |             |
 | `HTTPRequestParserStateEndStream`   |             |
 | `HTTPRequestParserStateError`       |             |
@@ -1247,14 +1251,15 @@ struct HTTPRequestParser
 
 ### Public Attributes
 
-| Return                           | Name                              | Description |
-| -------------------------------- | --------------------------------- | ----------- |
-| `enum HTTPRequestParserState`    | [`state`](#state)                 |             |
-| `size_t`                         | [`buffer_cursor`](#buffer_cursor) |             |
-| `DynString *`                    | [`hold`](#hold)                   |             |
-| `size_t`                         | [`hold_cursor`](#hold_cursor)     |             |
-| `char *`                         | [`header_key`](#header_key)       |             |
-| `struct HttpRequestParserConfig` | [`config`](#config)               |             |
+| Return                           | Name                                              | Description |
+| -------------------------------- | ------------------------------------------------- | ----------- |
+| `enum HTTPRequestParserState`    | [`state`](#state)                                 |             |
+| `char`                           | [`hold_linefeed_newline`](#hold_linefeed_newline) |             |
+| `size_t`                         | [`buffer_cursor`](#buffer_cursor)                 |             |
+| `DynString *`                    | [`hold`](#hold)                                   |             |
+| `size_t`                         | [`hold_cursor`](#hold_cursor)                     |             |
+| `char *`                         | [`header_key`](#header_key)                       |             |
+| `struct HttpRequestParserConfig` | [`config`](#config)                               |             |
 
 ---
 
@@ -1262,6 +1267,14 @@ struct HTTPRequestParser
 
 ```cpp
 enum HTTPRequestParserState state
+```
+
+---
+
+#### hold_linefeed_newline
+
+```cpp
+char hold_linefeed_newline
 ```
 
 ---

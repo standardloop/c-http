@@ -1,6 +1,7 @@
 #include "../../../http.h"
 #include "standardloop/collections.h"
 #include "standardloop/util.h"
+#include <_stdio.h>
 #include <assert.h>
 #include <standardloop/dynstring.h>
 #include <standardloop/logger.h>
@@ -9,6 +10,59 @@
 #include <stdio.h>
 
 #define ENTER_FUNC // Log(TRACE, "entering %s", __FUNCTION__);
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateStartStream(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
+                                   HTTPRequest *request, char *buffer,
+                                   size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
+                                 HTTPRequest *request, char *buffer,
+                                 size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
+                                    HTTPRequest *request, char *buffer,
+                                    size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateLineFeed(HTTPRequestParser *parser,
+                                     HTTPRequest *request, char *buffer,
+                                     size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateNewLine(HTTPRequestParser *parser,
+                                    HTTPRequest *request, char *buffer,
+                                    size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
+                                      HTTPRequest *request, char *buffer,
+                                      size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateLineFeedEnd(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
+                                       HTTPRequest *request, char *buffer,
+                                       size_t buffer_len);
+// static enum HTTPRequestParserReturn
+// handleHTTPRequestParserStateBody(HTTPRequestParser *parser,
+//                                  HTTPRequest *request, char *buffer,
+//                                  size_t buffer_len);
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateEndStream(HTTPRequestParser *parser,
+                                      HTTPRequest *request, char *buffer,
+                                      size_t buffer_len);
+// static enum HTTPRequestParserReturn
+// handleHTTPRequestParserStateError(HTTPRequestParser *parser,
+//                                   HTTPRequest *request, char *buffer,
+//                                   size_t buffer_len);
 
 static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
@@ -150,6 +204,7 @@ HTTPRequestParserInit(struct HttpRequestParserConfig config)
     }
     parser->config = config;
 
+    parser->hold_linefeed_newline = NULL_CHAR;
     parser->state = HTTPRequestParserStateStartStream;
     parser->hold = NULL; // will allocate if need
     parser->buffer_cursor = 0;
@@ -182,6 +237,103 @@ handleHTTPRequestParserStateEndStream(HTTPRequestParser *parser,
     // maybe can do request validation here?
     // or just final sanity checks
     return HTTPRequestParserReturnDone;
+}
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
+                                       HTTPRequest *request, char *buffer,
+                                       size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateNewLineEnd);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    if (parser->hold_linefeed_newline == NULL_CHAR)
+    {
+        if (buffer[parser->buffer_cursor] != NEWLINE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+    else
+    {
+        if (parser->hold_linefeed_newline != NEWLINE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+
+    if (parser->buffer_cursor == buffer_len - 1)
+    {
+        parser->hold_linefeed_newline = NEWLINE_CHAR;
+        return HTTPRequestParserReturnHungry;
+    }
+    parser->buffer_cursor++;
+    // check if have a body
+    if (false)
+    {
+        // if (buffer[parser->buffer_cursor] == NULL_CHAR)
+        // {
+        //     parser->state = handleHTTPRequestParserStateBody;
+        //     parser->hold_linefeed_newline = NULL_CHAR;
+        //     return handleHTTPRequestParserStateBody(parser, request, buffer,
+        //                                             buffer_len);
+        // }
+    }
+    else
+    {
+        parser->state = HTTPRequestParserStateEndStream;
+        parser->hold_linefeed_newline = NULL_CHAR;
+        return handleHTTPRequestParserStateEndStream(parser, request, buffer,
+                                                     buffer_len);
+    }
+}
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateLineFeedEnd(HTTPRequestParser *parser,
+                                        HTTPRequest *request, char *buffer,
+                                        size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateLineFeedEnd);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    if (parser->hold_linefeed_newline == NULL_CHAR)
+    {
+        if (buffer[parser->buffer_cursor] != CARRIAGE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+    else
+    {
+        if (parser->hold_linefeed_newline != CARRIAGE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+
+    if (parser->buffer_cursor == buffer_len - 1)
+    {
+        parser->hold_linefeed_newline = CARRIAGE_CHAR;
+        return HTTPRequestParserReturnHungry;
+    }
+    parser->buffer_cursor++;
+    if (buffer[parser->buffer_cursor] == NEWLINE_CHAR)
+    {
+        parser->state = HTTPRequestParserStateNewLine;
+        parser->hold_linefeed_newline = NULL_CHAR;
+        return handleHTTPRequestParserStateNewLineEnd(parser, request, buffer,
+                                                      buffer_len);
+    }
+    request->bail_resp_code = HTTPCodeBadRequest;
+    return HTTPRequestParserReturnError;
 }
 
 static enum HTTPRequestParserReturn
@@ -260,16 +412,8 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
             return HTTPRequestParserReturnHungry;
         }
         // this needs a lot of testing......
-        else if (buffer[i] == CARRIAGE_CHAR && buffer[i + 1] == NEWLINE_CHAR)
+        else if (buffer[i] == CARRIAGE_CHAR)
         {
-            i++;
-            i++;
-
-            // FIXME, length here
-
-            // Log(TRACE, "found \\r\\n after suspected header value");
-            // DynStringPrint(version);
-
             if (request->headers == NULL)
             {
                 request->headers = HashMapInitDefault();
@@ -298,17 +442,9 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
                 return HTTPRequestParserReturnError;
             }
 
-            // this needs a lot of testing
-            // example, can too far
-            if (buffer[i] == CARRIAGE_CHAR && buffer[i + 1] == NEWLINE_CHAR)
-            {
-                parser->state = HTTPRequestParserStateEndStream;
-                return handleHTTPRequestParserStateEndStream(
-                    parser, request, buffer, buffer_len);
-            }
-
-            return handleHTTPRequestParserStateHeaderKey(parser, request,
-                                                         buffer, buffer_len);
+            parser->state = HTTPRequestParserStateLineFeed;
+            return handleHTTPRequestParserStateLineFeed(parser, request, buffer,
+                                                        buffer_len);
         }
         DynStringAddCharAt(header_value, header_value_cursor, buffer[i]);
         i++;
@@ -400,6 +536,99 @@ handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
 }
 
 static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateNewLine(HTTPRequestParser *parser,
+                                    HTTPRequest *request, char *buffer,
+                                    size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateNewLine);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    if (parser->hold_linefeed_newline == NULL_CHAR)
+    {
+        if (buffer[parser->buffer_cursor] != NEWLINE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+    else
+    {
+        if (parser->hold_linefeed_newline != NEWLINE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+
+    if (parser->buffer_cursor == buffer_len - 1)
+    {
+        parser->hold_linefeed_newline = NEWLINE_CHAR;
+        return HTTPRequestParserReturnHungry;
+    }
+    parser->buffer_cursor++;
+    if (buffer[parser->buffer_cursor] == CARRIAGE_CHAR)
+    {
+        parser->state = HTTPRequestParserStateLineFeedEnd;
+        parser->hold_linefeed_newline = NULL_CHAR;
+        return handleHTTPRequestParserStateLineFeedEnd(parser, request, buffer,
+                                                       buffer_len);
+    }
+    else
+    {
+        parser->state = HTTPRequestParserStateHeaderKey;
+        parser->hold_linefeed_newline = NULL_CHAR;
+        return handleHTTPRequestParserStateHeaderKey(parser, request, buffer,
+                                                     buffer_len);
+    }
+}
+
+static enum HTTPRequestParserReturn
+handleHTTPRequestParserStateLineFeed(HTTPRequestParser *parser,
+                                     HTTPRequest *request, char *buffer,
+                                     size_t buffer_len)
+{
+    assert(parser->state == HTTPRequestParserStateLineFeed);
+    if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
+    {
+        return HTTPRequestParserReturnError;
+    }
+    if (parser->hold_linefeed_newline == NULL_CHAR)
+    {
+        if (buffer[parser->buffer_cursor] != CARRIAGE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+    else
+    {
+        if (parser->hold_linefeed_newline != CARRIAGE_CHAR)
+        {
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+    }
+
+    if (parser->buffer_cursor == buffer_len - 1)
+    {
+        parser->hold_linefeed_newline = CARRIAGE_CHAR;
+        return HTTPRequestParserReturnHungry;
+    }
+    parser->buffer_cursor++;
+    if (buffer[parser->buffer_cursor] == NEWLINE_CHAR)
+    {
+        parser->state = HTTPRequestParserStateNewLine;
+        parser->hold_linefeed_newline = NULL_CHAR;
+        return handleHTTPRequestParserStateNewLine(parser, request, buffer,
+                                                   buffer_len);
+    }
+    request->bail_resp_code = HTTPCodeBadRequest;
+    return HTTPRequestParserReturnError;
+}
+
+static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                                     HTTPRequest *request, char *buffer,
                                     size_t buffer_len)
@@ -446,8 +675,7 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
             request->bail_resp_code = HTTPCodeBadRequest;
             return HTTPRequestParserReturnError;
         }
-        // -2 to save room for peaking
-        else if (i == buffer_len - 2)
+        else if (i == buffer_len - 1)
         {
             maintainHTTPRequestParserState(parser,
                                            HTTPRequestParserStateVersion);
@@ -462,13 +690,8 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
             Log(FATAL, "TODO");
             return HTTPRequestParserReturnHungry;
         }
-        // this needs a lot of testing......
-        else if (buffer[i] == CARRIAGE_CHAR && buffer[i + 1] == NEWLINE_CHAR)
+        else if (buffer[i] == CARRIAGE_CHAR)
         {
-            i++;
-            i++;
-
-            // Log(TRACE, "found \\r\\n after suspected version");
             // DynStringPrint(version);
             // fflush(stdout);
             request->version = DynStringToCString(version);
@@ -484,8 +707,8 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                 return HTTPRequestParserReturnError;
             }
 
-            return handleHTTPRequestParserStateHeaderKey(parser, request,
-                                                         buffer, buffer_len);
+            return handleHTTPRequestParserStateLineFeed(parser, request, buffer,
+                                                        buffer_len);
         }
         DynStringAddCharAt(version, version_cursor, buffer[i]);
         i++;
@@ -694,6 +917,16 @@ HTTPRequestParserParse(HTTPRequestParser *parser, HTTPRequest *request,
         return handleHTTPRequestParserStateVersion(parser, request, buffer,
                                                    buffer_len);
     }
+    else if (parser->state == HTTPRequestParserStateLineFeed)
+    {
+        return handleHTTPRequestParserStateLineFeed(parser, request, buffer,
+                                                    buffer_len);
+    }
+    else if (parser->state == HTTPRequestParserStateNewLine)
+    {
+        return handleHTTPRequestParserStateNewLine(parser, request, buffer,
+                                                   buffer_len);
+    }
     else if (parser->state == HTTPRequestParserStateHeaderKey)
     {
         return handleHTTPRequestParserStateHeaderKey(parser, request, buffer,
@@ -703,6 +936,16 @@ HTTPRequestParserParse(HTTPRequestParser *parser, HTTPRequest *request,
     {
         return handleHTTPRequestParserStateHeaderValue(parser, request, buffer,
                                                        buffer_len);
+    }
+    else if (parser->state == HTTPRequestParserStateLineFeedEnd)
+    {
+        return handleHTTPRequestParserStateLineFeedEnd(parser, request, buffer,
+                                                       buffer_len);
+    }
+    else if (parser->state == HTTPRequestParserStateNewLineEnd)
+    {
+        return handleHTTPRequestParserStateNewLineEnd(parser, request, buffer,
+                                                      buffer_len);
     }
     // else if (parser->state == HTTPRequestParserStateBody)
     // {

@@ -318,8 +318,12 @@ enum HTTPRequestParserState
     HTTPRequestParserStateMethod,
     HTTPRequestParserStatePath,
     HTTPRequestParserStateVersion,
+    HTTPRequestParserStateLineFeed,
+    HTTPRequestParserStateNewLine,
     HTTPRequestParserStateHeaderKey,
     HTTPRequestParserStateHeaderValue,
+    HTTPRequestParserStateLineFeedEnd,
+    HTTPRequestParserStateNewLineEnd,
     HTTPRequestParserStateBody,
     HTTPRequestParserStateEndStream,
     HTTPRequestParserStateError,
@@ -328,6 +332,7 @@ enum HTTPRequestParserState
 typedef struct
 {
     enum HTTPRequestParserState state;
+    char hold_linefeed_newline;
     size_t buffer_cursor;
     DynString *hold;
     size_t hold_cursor;
