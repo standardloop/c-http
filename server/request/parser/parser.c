@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define ENTER_FUNC Log(TRACE, "entering %s", __FUNCTION__);
+#define ENTER_FUNC // Log(TRACE, "entering %s", __FUNCTION__);
 
 static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
@@ -173,7 +173,7 @@ handleHTTPRequestParserStateEndStream(HTTPRequestParser *parser,
                                       HTTPRequest *request, char *buffer,
                                       size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStateEndStream);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -189,7 +189,7 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
                                         HTTPRequest *request, char *buffer,
                                         size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStateHeaderValue);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -258,7 +258,7 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
 
             // FIXME, length here
 
-            Log(TRACE, "found \\r\\n after suspected header value");
+            // Log(TRACE, "found \\r\\n after suspected header value");
             // DynStringPrint(version);
 
             if (request->headers == NULL)
@@ -279,7 +279,7 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
             }
             else
             {
-                Log(TRACE, "inserting into headers map");
+                // Log(TRACE, "inserting into headers map");
                 HashMapInsert(request->headers, parser->header_key,
                               ItemInit(DynStringToCString(header_value),
                                        &SL_COLLECTIONS_TYPE_STRING,
@@ -307,7 +307,7 @@ handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
                                       HTTPRequest *request, char *buffer,
                                       size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStateHeaderKey);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -353,7 +353,7 @@ handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
         }
         else if (buffer[i] == COLON_CHAR)
         {
-            Log(TRACE, "found colon after suspected header key");
+            // Log(TRACE, "found colon after suspected header key");
             // DynStringPrint(header_key);
             // fflush(stdout);
             parser->header_key =
@@ -379,7 +379,7 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                                     HTTPRequest *request, char *buffer,
                                     size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStateVersion);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -407,7 +407,7 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
         i++;
     }
 
-    Log(DEBUG, "i: %d", (int)i);
+    // Log(DEBUG, "i: %d", (int)i);
 
     while (ALWAYS)
     {
@@ -423,8 +423,8 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                                            HTTPRequestParserStateVersion);
             parser->hold = version;
             parser->hold_cursor = version_cursor;
-            DynStringPrint(version);
-            // save dynstring
+            // DynStringPrint(version);
+            //  save dynstring
             Log(DEBUG, "i: %d", (int)i);
             Log(DEBUG, "buffer_len: %d", (int)buffer_len);
             Log(FATAL, "TODO");
@@ -436,7 +436,7 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
             i++;
             i++;
 
-            Log(TRACE, "found \\r\\n after suspected version");
+            // Log(TRACE, "found \\r\\n after suspected version");
             // DynStringPrint(version);
             fflush(stdout);
             request->version = DynStringToCString(version);
@@ -461,7 +461,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
                                  HTTPRequest *request, char *buffer,
                                  size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStatePath);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -509,7 +509,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         }
         else if (buffer[i] == SPACE_CHAR)
         {
-            Log(TRACE, "found space character after suspected path");
+            // Log(TRACE, "found space character after suspected path");
             request->full_path = DynStringToCString(path);
 
             // pass request in because we need to modify the bail response code
@@ -537,7 +537,7 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
                                    HTTPRequest *request, char *buffer,
                                    size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStateMethod);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
@@ -582,7 +582,7 @@ handleHTTPRequestParserStateMethod(HTTPRequestParser *parser,
         }
         else if (buffer[i] == SPACE_CHAR)
         {
-            Log(TRACE, "found space character after suspected method");
+            // Log(TRACE, "found space character after suspected method");
             request->method = HTTPStrToMethod(DynStringToCString(method));
             if (request->method == HTTPMethodInit)
             {
@@ -608,7 +608,7 @@ handleHTTPRequestParserStateStartStream(HTTPRequestParser *parser,
                                         HTTPRequest *request, char *buffer,
                                         size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     assert(parser->state == HTTPRequestParserStateStartStream);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len <= 0)
     {
@@ -624,13 +624,13 @@ extern enum HTTPRequestParserReturn
 HTTPRequestParserParse(HTTPRequestParser *parser, HTTPRequest *request,
                        char *buffer, size_t buffer_len)
 {
-    ENTER_FUNC
+    // ENTER_FUNC
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
         return HTTPRequestParserReturnError;
     }
-    printBuffer(buffer, buffer_len);
-    fflush(stdout);
+    // printBuffer(buffer, buffer_len);
+    // fflush(stdout);
 
     if (parser->state == HTTPRequestParserStateStartStream)
     {
