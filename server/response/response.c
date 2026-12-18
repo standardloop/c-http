@@ -137,7 +137,7 @@ extern char *HTTPResponseToString(HTTPResponse *resp)
     resp_as_string[chars_written] = SPACE_CHAR;
     chars_written++;
 
-    char *status_code_as_str =
+    const char *status_code_as_str =
         HTTPStatusCodeToString(resp->response_code, false);
     if (status_code_as_str == NULL)
     {
@@ -153,7 +153,7 @@ extern char *HTTPResponseToString(HTTPResponse *resp)
     chars_written++;
 
     // Status code phrase
-    char *status_code_phrase =
+    const char *status_code_phrase =
         HTTPStatusCodeToString(resp->response_code, true);
     if (status_code_phrase == NULL)
     {
@@ -164,7 +164,7 @@ extern char *HTTPResponseToString(HTTPResponse *resp)
         strlen(status_code_phrase) + 1; // +1 for \n
     resp_as_string_size += status_code_phrase_size;
     resp_as_string = realloc(resp_as_string, resp_as_string_size);
-    CopyStringCanary(resp_as_string, status_code_phrase, chars_written);
+    CopyStringCanary(resp_as_string, (char *)status_code_phrase, chars_written);
     chars_written += status_code_phrase_size - 1;
     resp_as_string[chars_written] = NEWLINE_CHAR;
     chars_written++;

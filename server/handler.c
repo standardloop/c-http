@@ -51,12 +51,13 @@ extern void HandleRequest(Router *router, int client_socket,
     request->client_socket = client_socket;
     HTTPResponse *response = NULL;
     ssize_t valread;
-    char buffer[parser_config.request_buffer_size];
+    size_t buffer_size = parser_config.request_buffer_size;
+    char buffer[buffer_size];
     HTTPRequestParser *parser = HTTPRequestParserInit(parser_config);
 
     while (ALWAYS)
     {
-        valread = read(client_socket, buffer, sizeof(char) * (BUFFER_SIZE - 1));
+        valread = read(client_socket, buffer, sizeof(char) * (buffer_size - 1));
         buffer[valread] = NULL_CHAR;
         if (valread == 0)
         {

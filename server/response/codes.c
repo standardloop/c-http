@@ -3,7 +3,7 @@
 
 #include "../../http.h"
 
-extern char *HTTPStatusClass(enum HTTPCode code)
+extern const char *HTTPStatusClass(enum HTTPCode code)
 {
     if (code >= 100 && code < 200)
     {
@@ -28,7 +28,7 @@ extern char *HTTPStatusClass(enum HTTPCode code)
     return NULL;
 }
 
-extern char *HTTPStatusCodeToString(enum HTTPCode code, bool message)
+extern const char *HTTPStatusCodeToString(enum HTTPCode code, bool message)
 {
     switch (code)
     {

@@ -215,7 +215,7 @@ using RouteHandler = void
 ### HTTPClass
 
 ```cpp
-char * HTTPClass(enum HTTPCode)
+char const * HTTPClass(enum HTTPCode)
 ```
 
 ---
@@ -223,7 +223,7 @@ char * HTTPClass(enum HTTPCode)
 ### HTTPStatusCodeToString
 
 ```cpp
-char * HTTPStatusCodeToString(enum HTTPCode, bool)
+char const * HTTPStatusCodeToString(enum HTTPCode, bool)
 ```
 
 ---

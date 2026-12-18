@@ -99,8 +99,8 @@ enum HTTPCode
     HTTPCodeNetworkAuthenticationRequired = 511,
 };
 
-extern char *HTTPClass(enum HTTPCode);
-extern char *HTTPStatusCodeToString(enum HTTPCode, bool);
+extern char const *HTTPClass(enum HTTPCode);
+extern char const *HTTPStatusCodeToString(enum HTTPCode, bool);
 ///
 
 enum HTTPMethod
