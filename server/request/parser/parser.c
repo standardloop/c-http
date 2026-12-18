@@ -266,11 +266,12 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
         }
     }
 
-    if (parser->buffer_cursor == buffer_len - 1)
-    {
-        parser->hold_linefeed_newline = NEWLINE_CHAR;
-        return HTTPRequestParserReturnHungry;
-    }
+    // don't think we need this
+    // if (parser->buffer_cursor == buffer_len - 1)
+    // {
+    //     parser->hold_linefeed_newline = NEWLINE_CHAR;
+    //     return HTTPRequestParserReturnHungry;
+    // }
     parser->buffer_cursor++;
     // check if have a body
     if (false)
@@ -327,7 +328,7 @@ handleHTTPRequestParserStateLineFeedEnd(HTTPRequestParser *parser,
     parser->buffer_cursor++;
     if (buffer[parser->buffer_cursor] == NEWLINE_CHAR)
     {
-        parser->state = HTTPRequestParserStateNewLine;
+        parser->state = HTTPRequestParserStateNewLineEnd;
         parser->hold_linefeed_newline = NULL_CHAR;
         return handleHTTPRequestParserStateNewLineEnd(parser, request, buffer,
                                                       buffer_len);
@@ -707,6 +708,7 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
                 return HTTPRequestParserReturnError;
             }
 
+            parser->state = HTTPRequestParserStateLineFeed;
             return handleHTTPRequestParserStateLineFeed(parser, request, buffer,
                                                         buffer_len);
         }
