@@ -239,11 +239,20 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
         {
             Log(FATAL, "TODO");
         }
+        else if (header_value_cursor > parser->config.max_header_value_length)
+        {
+            DynStringFree(header_value);
+            httpRequestParserResetHolder(parser);
+            request->bail_resp_code = HTTPCodeRequestHeaderFieldsTooLarge;
+            return HTTPRequestParserReturnError;
+        }
         // -2 to save room for peaking
         else if (i == buffer_len - 2)
         {
             maintainHTTPRequestParserState(parser,
                                            HTTPRequestParserStateHeaderValue);
+            DynStringAddCharAt(header_value, header_value_cursor, buffer[i]);
+            header_value_cursor++;
             parser->hold = header_value;
             parser->hold_cursor = header_value_cursor;
             // save dynstring
@@ -289,6 +298,14 @@ handleHTTPRequestParserStateHeaderValue(HTTPRequestParser *parser,
                 parser->buffer_cursor = i;
                 parser->state = HTTPRequestParserStateHeaderKey;
                 httpRequestParserResetHolder(parser);
+
+                if (HashMapTotalEntriesCount(request->headers) >
+                    parser->config.max_header_count)
+                {
+                    request->bail_resp_code =
+                        HTTPCodeRequestHeaderFieldsTooLarge;
+                    return HTTPRequestParserReturnError;
+                }
 
                 return handleHTTPRequestParserStateHeaderKey(
                     parser, request, buffer, buffer_len);
@@ -341,10 +358,19 @@ handleHTTPRequestParserStateHeaderKey(HTTPRequestParser *parser,
         {
             Log(FATAL, "TODO");
         }
+        else if (header_key_cursor > parser->config.max_header_key_length)
+        {
+            DynStringFree(header_key);
+            httpRequestParserResetHolder(parser);
+            request->bail_resp_code = HTTPCodeRequestHeaderFieldsTooLarge;
+            return HTTPRequestParserReturnError;
+        }
         else if (i == buffer_len - 1)
         {
             maintainHTTPRequestParserState(parser,
                                            HTTPRequestParserStateHeaderKey);
+            DynStringAddCharAt(header_key, header_key_cursor, buffer[i]);
+            header_key_cursor++;
             parser->hold = header_key;
             parser->hold_cursor = header_key_cursor;
             // save dynstring
@@ -426,6 +452,8 @@ handleHTTPRequestParserStateVersion(HTTPRequestParser *parser,
         {
             maintainHTTPRequestParserState(parser,
                                            HTTPRequestParserStateVersion);
+            DynStringAddCharAt(version, version_cursor, buffer[i]);
+            version_cursor++;
             parser->hold = version;
             parser->hold_cursor = version_cursor;
             // DynStringPrint(version);

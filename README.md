@@ -14,6 +14,24 @@ This repo uses [task](https://github.com/go-task/task).
 
 Please run `task list` to see all the avaiable `tasks`.
 
+## Example
+
+```c
+int main() {
+    int port = atoi(GetEnv("PORT", "8080"));
+    struct LoggerOptions options = {.log_level = TRACE,
+                                    .log_type = STANDARD_FMT,
+                                    .timestamp = true,
+                                    .flush = true,
+                                    .newline = true,
+                                    .color = true,
+                                    .display_level = true};
+    LoggerInit(options);
+    HTTPServer *server = HTTPServerDefaultInit(port);
+    return HTTPServerStart(server);
+}
+```
+
 ## Available Tasks
 
 <!-- TASKS_START -->

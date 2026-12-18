@@ -371,16 +371,132 @@ static void testInvalidVersion()
     testInValidVersionTooLong();
 }
 
+static void testTooManyHeaders()
+{
+    char *buffer = StringInit(
+        "GET / HTTP/1.1\r\nHost: "
+        "localhost:8080\r\nUser-Agent: curl/"
+        "8.7.1\r\nAccept: */*\r\nfoo1: bar\r\nfoo2: bar\r\nfoo2: bar\r\n\r\n");
+    TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
+
+    size_t buffer_len = strlen(buffer);
+
+    HTTPRequest *request_obj = HTTPRequestInit();
+    TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
+                   request_obj != NULL);
+
+    HTTPRequestParser *parser = HTTPRequestParserInit(
+        (struct HttpRequestParserConfig){.request_buffer_size = 1024,
+                                         .max_path_length = 2000,
+                                         .max_header_key_length = 256,
+                                         .max_header_value_length = 8192,
+                                         .max_headers_total_length = 65536,
+                                         .max_header_count = 3});
+    TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
+                   parser != NULL);
+
+    enum HTTPRequestParserReturn parser_return =
+        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+
+    TestCaseVerify(true, "ensure parser_return is error",
+                   parser_return == HTTPRequestParserReturnError);
+    TestCaseVerify(true, "ensure http request is 431",
+                   request_obj->bail_resp_code ==
+                       HTTPCodeRequestHeaderFieldsTooLarge);
+
+    CLEANUP_NON_CHUNKED_TEST
+}
+
+static void testHeaderKeyTooLong()
+{
+    char *buffer = StringInit(
+        "GET / HTTP/1.1\r\nHost: "
+        "localhost:8080\r\nUser-Agent: curl/"
+        "8.7.1\r\nAccept: */*\r\nthisheaderistoolongthisheaderistoolong: "
+        "bar\r\n\r\n");
+    TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
+
+    size_t buffer_len = strlen(buffer);
+
+    HTTPRequest *request_obj = HTTPRequestInit();
+    TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
+                   request_obj != NULL);
+
+    HTTPRequestParser *parser = HTTPRequestParserInit(
+        (struct HttpRequestParserConfig){.request_buffer_size = 1024,
+                                         .max_path_length = 2000,
+                                         .max_header_key_length = 10,
+                                         .max_header_value_length = 8192,
+                                         .max_headers_total_length = 65536,
+                                         .max_header_count = 100});
+    TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
+                   parser != NULL);
+
+    enum HTTPRequestParserReturn parser_return =
+        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+
+    TestCaseVerify(true, "ensure parser_return is error",
+                   parser_return == HTTPRequestParserReturnError);
+    TestCaseVerify(true, "ensure http request is 431",
+                   request_obj->bail_resp_code ==
+                       HTTPCodeRequestHeaderFieldsTooLarge);
+
+    CLEANUP_NON_CHUNKED_TEST
+}
+
+static void testHeaderValueTooLong()
+{
+    char *buffer = StringInit("GET / HTTP/1.1\r\nHost: "
+                              "localhost:8080\r\nUser-Agent: curl/"
+                              "8.7.1\r\nAccept: */*\r\nkey: "
+                              "thisvalueistoolongthisvalueistoolong\r\n\r\n");
+    TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
+
+    size_t buffer_len = strlen(buffer);
+
+    HTTPRequest *request_obj = HTTPRequestInit();
+    TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
+                   request_obj != NULL);
+
+    HTTPRequestParser *parser = HTTPRequestParserInit(
+        (struct HttpRequestParserConfig){.request_buffer_size = 1024,
+                                         .max_path_length = 2000,
+                                         .max_header_key_length = 256,
+                                         .max_header_value_length = 20,
+                                         .max_headers_total_length = 65536,
+                                         .max_header_count = 100});
+    TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
+                   parser != NULL);
+
+    enum HTTPRequestParserReturn parser_return =
+        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+
+    TestCaseVerify(true, "ensure parser_return is error",
+                   parser_return == HTTPRequestParserReturnError);
+    TestCaseVerify(true, "ensure http request is 431",
+                   request_obj->bail_resp_code ==
+                       HTTPCodeRequestHeaderFieldsTooLarge);
+
+    CLEANUP_NON_CHUNKED_TEST
+}
+
+static void testHeadersErrors()
+{
+    testHeaderKeyTooLong();
+    testHeaderValueTooLong();
+    testTooManyHeaders();
+}
+
 static void testErrors()
 {
-    // request only contains method and nothing is left
-
     // 414 URI too long
     testPathIsTooLong();
 
-    // test invalid version
     // 400 Bad Request
     testInvalidVersion();
+
+    // 431 Request Header Fields Too Large
+    testHeadersErrors();
 }
 
 static void testParserShouldBeHappy()
