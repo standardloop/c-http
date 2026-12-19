@@ -3,6 +3,8 @@
 #include "standardloop/util.h"
 #include <_stdio.h>
 #include <assert.h>
+#include <errno.h>
+#include <limits.h>
 #include <standardloop/dynstring.h>
 #include <standardloop/logger.h>
 #include <stdbool.h>
@@ -215,6 +217,8 @@ HTTPRequestParserInit(struct HttpRequestParserConfig config)
     parser->buffer_cursor = 0;
     parser->hold_cursor = 0;
 
+    parser->content_length_remaining = 0;
+
     // holds a header key until the value is found.
     parser->header_key = NULL;
     return parser;
@@ -326,6 +330,44 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
     }
     else if (found_content_length)
     {
+        char *endptr;
+        errno = 0;
+
+        long content_length_long =
+            strtol(content_length->value, &endptr, 10); // Base 10
+
+        // Check for conversion errors or overflow
+        if (endptr == content_length->value || *endptr != '\0')
+        {
+            Log(ERROR, "conten length is not a value number input");
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+        else if ((content_length_long == LONG_MAX ||
+                  content_length_long == LONG_MIN) &&
+                 errno == ERANGE)
+        {
+            Log(ERROR, "content length out of long range");
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+        else if (content_length_long > INT_MAX || content_length_long < INT_MIN)
+        {
+            Log(ERROR, "content length out of int range");
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+        else if (content_length_long < 0)
+        {
+            Log(ERROR, "content length must be greater than or equal to 0");
+            request->bail_resp_code = HTTPCodeBadRequest;
+            return HTTPRequestParserReturnError;
+        }
+        else
+        {
+            size_t result = (size_t)content_length_long;
+            parser->content_length_remaining = result;
+        }
         parser->state = HTTPRequestParserStateBodyFixed;
         return handleHTTPRequestParserStateBodyFixed(parser, request, buffer,
                                                      buffer_len);

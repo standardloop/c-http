@@ -14,6 +14,8 @@ int main(void)
     TestHTTPRequestParser();
     TestHTTPRequestParseQueryParamsFromFullPath();
     TestIsHTTPVersionValid();
+    TestHTTPContentTypes();
+    TestHTTPCodes();
     TestingTearDown();
 
     return EXIT_SUCCESS;

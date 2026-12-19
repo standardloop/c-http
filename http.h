@@ -16,92 +16,148 @@ extern const char *NOT_FOUND_STRING;
 extern const char *BAD_REQUEST_STRING;
 extern const char *METHOD_NOT_SUPP_STRING;
 
-// codes
-enum HTTPCode
+// content types
+#define CONTENT_TYPES(X)                                               \
+    X(JSON, "application/json")                                        \
+    X(FORM_URLENCODED, "application/x-www-form-urlencoded")            \
+    X(MULTIPART_FORM_DATA, "multipart/form-data")                      \
+    X(TEXT_PLAIN, "text/plain")                                        \
+    X(OCTET_STREAM, "application/octet-stream")                        \
+    X(HTML, "text/html")                                               \
+    X(CSS, "text/css")                                                 \
+    X(JAVASCRIPT, "text/javascript")                                   \
+    X(CSV, "text/csv")                                                 \
+    X(XML, "application/xml")                                          \
+    X(TEXT_XML, "text/xml")                                            \
+    X(PDF, "application/pdf")                                          \
+    X(ZIP, "application/zip")                                          \
+    X(GZIP, "application/gzip")                                        \
+    X(PNG, "image/png")                                                \
+    X(JPEG, "image/jpeg")                                              \
+    X(WEBP, "image/webp")                                              \
+    X(SVG, "image/svg+xml")                                            \
+    X(MPEG_AUDIO, "audio/mpeg")                                        \
+    X(MP4_VIDEO, "video/mp4")                                          \
+    X(LD_JSON, "application/ld+json")                                  \
+    X(PROBLEM_JSON, "application/problem+json")                        \
+    X(GRPC, "application/grpc")                                        \
+    X(GRAPHQL_JSON, "application/graphql-response+json")               \
+    X(YAML, "application/yaml")                                        \
+    X(K8S_PROTOBUF, "application/vnd.kubernetes.protobuf")             \
+    X(JSON_PATCH, "application/json-patch+json")                       \
+    X(MERGE_PATCH_JSON, "application/merge-patch+json")                \
+    X(STRATEGIC_MERGE_PATCH, "application/strategic-merge-patch+json") \
+    X(APPLY_PATCH_YAML, "application/apply-patch+yaml")
+
+enum HTTPContentType
 {
-    // // Init
-    HTTPCodeInitValue = 0,
-
-    // 1XX
-    HTTPCodeContinue = 100,
-    // FIXME: 102?
-    HTTPCodeSwitchingProtocols = 101,
-    HTTPCodeProcessing = 102,
-    HTTPCodeEarlyHints = 103,
-
-    // 2XX
-    HTTPCodeOK = 200,
-    HTTPCodeCreated = 201,
-    HTTPCodeAccepted = 202,
-    HTTPCodeNonAuthoritativeInformation = 203,
-    HTTPCodeNoContent = 204,
-    HTTPCodeResetContent = 205,
-    HTTPCodePartialContent = 206,
-    HTTPCodeMultiStatus = 207,
-    HTTPCodeAlreadyReported = 208,
-    HTTPCodeIMUsed = 226,
-
-    // 3XX
-    HTTPCodeMultipleChoices = 300,
-    HTTPCodeMovedPermanently = 301,
-    HTTPCodeFound = 302,
-    HTTPCodeSeeOther = 303,
-    HTTPCodeNotModified = 304,
-    HTTPCodeUseProxy = 305, // DEPRECATED
-    HTTPCodeunused = 306,   // DEPRECATED
-    HTTPCodeTemporaryRedirect = 307,
-    HTTPCodePermanentRedirect = 308,
-
-    // 4XX
-    HTTPCodeBadRequest = 400,
-    HTTPCodeUnauthorized = 401,
-    HTTPCodePaymentRequired = 402,
-    HTTPCodeForbidden = 403,
-    HTTPCodeNotFound = 404,
-    HTTPCodeMethodNotAllowed = 405,
-    HTTPCodeNotAcceptable = 406,
-    HTTPCodeProxyAuthenticationRequired = 407,
-    HTTPCodeRequestTimeout = 408,
-    HTTPCodeConflict = 409,
-    HTTPCodeGone = 410,
-    HTTPCodeLengthRequired = 411,
-    HTTPCodePreconditionFailed = 412,
-    HTTPCodeContentTooLarge = 413,
-    HTTPCodePayloadTooLarge = 413,
-    HTTPCodeURITooLong = 414,
-    HTTPCodeUnsupportedMediaType = 415,
-    HTTPCodeRangeNotSatisfiable = 416,
-    HTTPCodeExpectationFailed = 417,
-    HTTPCodeImATeapot = 418,
-    HTTPCodeMisdirectedRequest = 421,
-    HTTPCodeUnprocessableContent = 422,
-    HTTPCodeUnprocessableEntity = 422,
-    HTTPCodeLocked = 423,
-    HTTPCodeFailedDependency = 424,
-    HTTPCodeTooEarly = 425,
-    HTTPCodeUpgradeRequired = 426,
-    HTTPCodePreconditionRequired = 428,
-    HTTPCodeTooManyRequests = 429,
-    HTTPCodeRequestHeaderFieldsTooLarge = 431,
-    HTTPCodeUnavailableForLegalReasons = 451,
-
-    // 5XX
-    HTTPCodeInternalServerError = 500,
-    HTTPCodeNotImplemented = 501,
-    HTTPCodeBadGateway = 502,
-    HTTPCodeServiceUnavailable = 503,
-    HTTPCodeGatewayTimeout = 504,
-    HTTPCodeHTTPVersionNotSupported = 505,
-    HTTPCodeVariantAlsoNegotiates = 506,
-    HTTPCodeInsufficientStorage = 507,
-    HTTPCodeLoopDetected = 508,
-    HTTPCodeNotExtended = 510,
-    HTTPCodeNetworkAuthenticationRequired = 511,
+    CT_UNKNOWN = 0,
+#define X(name, str) CT_##name,
+    CONTENT_TYPES(X)
+#undef X
+    CT_COUNT
 };
 
-extern char const *HTTPClass(enum HTTPCode);
-extern char const *HTTPStatusCodeToString(enum HTTPCode, bool);
-///
+extern const char *HTTPContentTypeToString(enum HTTPContentType t);
+extern enum HTTPContentType StringToHTTPContentType(const char *s);
+
+/// @cond INTERNAL
+extern void TestHTTPContentTypes();
+/// @endcond
+
+// codes
+#define HTTP_CODES(X)                                                      \
+    /* 1XX */                                                              \
+    X(Continue, 100, "Continue")                                           \
+    X(SwitchingProtocols, 101, "Switching Protocols")                      \
+    X(Processing, 102, "Processing")                                       \
+    X(EarlyHints, 103, "Early Hints")                                      \
+    /* 2XX */                                                              \
+    X(OK, 200, "OK")                                                       \
+    X(Created, 201, "Created")                                             \
+    X(Accepted, 202, "Accepted")                                           \
+    X(NonAuthoritativeInformation, 203, "Non-Authoritative Information")   \
+    X(NoContent, 204, "No Content")                                        \
+    X(ResetContent, 205, "Reset Content")                                  \
+    X(PartialContent, 206, "Partial Content")                              \
+    X(MultiStatus, 207, "Multi-Status")                                    \
+    X(AlreadyReported, 208, "Already Reported")                            \
+    X(IMUsed, 226, "IM Used")                                              \
+    /* 3XX */                                                              \
+    X(MultipleChoices, 300, "Multiple Choices")                            \
+    X(MovedPermanently, 301, "Moved Permanently")                          \
+    X(Found, 302, "Found")                                                 \
+    X(SeeOther, 303, "See Other")                                          \
+    X(NotModified, 304, "Not Modified")                                    \
+    X(TemporaryRedirect, 307, "Temporary Redirect")                        \
+    X(PermanentRedirect, 308, "Permanent Redirect")                        \
+    /* 4XX */                                                              \
+    X(BadRequest, 400, "Bad Request")                                      \
+    X(Unauthorized, 401, "Unauthorized")                                   \
+    X(PaymentRequired, 402, "Payment Required")                            \
+    X(Forbidden, 403, "Forbidden")                                         \
+    X(NotFound, 404, "Not Found")                                          \
+    X(MethodNotAllowed, 405, "Method Not Allowed")                         \
+    X(NotAcceptable, 406, "Not Acceptable")                                \
+    X(ProxyAuthenticationRequired, 407, "Proxy Authentication Required")   \
+    X(RequestTimeout, 408, "Request Timeout")                              \
+    X(Conflict, 409, "Conflict")                                           \
+    X(Gone, 410, "Gone")                                                   \
+    X(LengthRequired, 411, "Length Required")                              \
+    X(PreconditionFailed, 412, "Precondition Failed")                      \
+    X(ContentTooLarge, 413, "Content Too Large")                           \
+    X(URITooLong, 414, "URI Too Long")                                     \
+    X(UnsupportedMediaType, 415, "Unsupported Media Type")                 \
+    X(RangeNotSatisfiable, 416, "Range Not Satisfiable")                   \
+    X(ExpectationFailed, 417, "Expectation Failed")                        \
+    X(ImATeapot, 418, "I'm a teapot")                                      \
+    X(MisdirectedRequest, 421, "Misdirected Request")                      \
+    X(UnprocessableContent, 422, "Unprocessable Content")                  \
+    X(Locked, 423, "Locked")                                               \
+    X(FailedDependency, 424, "Failed Dependency")                          \
+    X(TooEarly, 425, "Too Early")                                          \
+    X(UpgradeRequired, 426, "Upgrade Required")                            \
+    X(PreconditionRequired, 428, "Precondition Required")                  \
+    X(TooManyRequests, 429, "Too Many Requests")                           \
+    X(RequestHeaderFieldsTooLarge, 431, "Request Header Fields Too Large") \
+    X(UnavailableForLegalReasons, 451, "Unavailable For Legal Reasons")    \
+    /* 5XX */                                                              \
+    X(InternalServerError, 500, "Internal Server Error")                   \
+    X(NotImplemented, 501, "Not Implemented")                              \
+    X(BadGateway, 502, "Bad Gateway")                                      \
+    X(ServiceUnavailable, 503, "Service Unavailable")                      \
+    X(GatewayTimeout, 504, "Gateway Timeout")                              \
+    X(HTTPVersionNotSupported, 505, "HTTP Version Not Supported")          \
+    X(VariantAlsoNegotiates, 506, "Variant Also Negotiates")               \
+    X(InsufficientStorage, 507, "Insufficient Storage")                    \
+    X(LoopDetected, 508, "Loop Detected")                                  \
+    X(NotExtended, 510, "Not Extended")                                    \
+    X(NetworkAuthenticationRequired, 511, "Network Authentication Required")
+
+#define HTTP_CODE_EXTRA(Y)                                     \
+    Y(UseProxy, 305)            /* DEPRECATED */               \
+    Y(unused, 306)              /* DEPRECATED */               \
+    Y(PayloadTooLarge, 413)     /* alias of ContentTooLarge */ \
+    Y(UnprocessableEntity, 422) /* alias of UnprocessableContent */
+
+enum HTTPCode
+{
+    HTTPCodeInitValue = 0,
+
+#define X(name, num, str) HTTPCode##name = num,
+    HTTP_CODES(X)
+#undef X
+
+#define Y(name, num) HTTPCode##name = num,
+    HTTP_CODE_EXTRA(Y)
+#undef Y
+};
+
+extern const char *HTTPStatusClass(enum HTTPCode code);
+extern const char *HTTPStatusCodeToString(enum HTTPCode code, bool message);
+/// @cond INTERNAL
+extern void TestHTTPCodes();
+/// @endcond
 
 enum HTTPMethod
 {
@@ -120,6 +176,11 @@ enum HTTPMethod
 extern char *HTTPMethodToStr(enum HTTPMethod);
 extern enum HTTPMethod HTTPStrToMethod(char *);
 
+enum HTTPRequestBodyTypes
+{
+    HTTPRequestBodyTypeJSON
+};
+
 typedef struct
 {
     int client_socket;
@@ -132,7 +193,7 @@ typedef struct
     u_int16_t port; // 8080
     enum HTTPCode bail_resp_code;
     HashMap *headers;
-    // void *body;
+    void *body;
     HashMap *path_params;
 } HTTPRequest;
 
@@ -338,6 +399,7 @@ typedef struct
     DynString *hold;
     size_t hold_cursor;
     char *header_key;
+    size_t content_length_remaining;
     struct HttpRequestParserConfig config;
 } HTTPRequestParser;
 

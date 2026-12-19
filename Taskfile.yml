@@ -14,6 +14,7 @@ vars:
     - server/server.c
     - server/router.c
     - server/handler.c
+    - src/shared/contenttypes.c
     - server/thread/pool.c
     - server/thread/worker.c
     - server/thread/scheduler.c
@@ -28,6 +29,7 @@ vars:
     - server/request/parser/parser.test.c
     - server/request/parser/query.test.c
     - server/request/parser/version.test.c
+    - src/shared/contenttypes.test.c
   # for releasing
   DYLIB_NAME: libstandardloop-http.dylib
   DYLIB_HEADER: http.h
@@ -116,6 +118,13 @@ tasks:
       - gen:compilecommands
     cmds:
       - task: c:lint
+
+  lint:fix:
+    silent: true
+    deps:
+      - gen:compilecommands
+    cmds:
+      - task: c:lint:fix
 
   gen:compilecommands:
     desc: Generates compile_commands.json

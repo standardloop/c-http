@@ -49,6 +49,7 @@ task: Available tasks for this project:
 * clean                 Cleans binary files.
 * fmt                   Formats the C code with the `.clang-format` file.
 * lint
+* lint:fix
 * gen:compilecommands   Generates compile_commands.json
 * docs                  Generate docs/index.md and the task list in README.md
 * test:leaks            Run macOS leaks on the test program.

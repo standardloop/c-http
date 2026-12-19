@@ -46,6 +46,86 @@
 
 ---
 
+### CONTENT_TYPES
+
+```cpp
+#define CONTENT_TYPES(X) X(JSON, "application/json")                                        \
+X(FORM_URLENCODED, "application/x-www-form-urlencoded")            \
+X(MULTIPART_FORM_DATA, "multipart/form-data")                      \
+X(TEXT_PLAIN, "text/plain")                                        \
+X(OCTET_STREAM, "application/octet-stream")                        \
+X(HTML, "text/html")                                               \
+X(CSS, "text/css")                                                 \
+X(JAVASCRIPT, "text/javascript")                                   \
+X(CSV, "text/csv")                                                 \
+X(XML, "application/xml")                                          \
+X(TEXT_XML, "text/xml")                                            \
+X(PDF, "application/pdf")                                          \
+X(ZIP, "application/zip")                                          \
+X(GZIP, "application/gzip")                                        \
+X(PNG, "image/png")                                                \
+X(JPEG, "image/jpeg")                                              \
+X(WEBP, "image/webp")                                              \
+X(SVG, "image/svg+xml")                                            \
+X(MPEG_AUDIO, "audio/mpeg")                                        \
+X(MP4_VIDEO, "video/mp4")                                          \
+X(LD_JSON, "application/ld+json")                                  \
+X(PROBLEM_JSON, "application/problem+json")                        \
+X(GRPC, "application/grpc")                                        \
+X(GRAPHQL_JSON, "application/graphql-response+json")               \
+X(YAML, "application/yaml")                                        \
+X(K8S_PROTOBUF, "application/vnd.kubernetes.protobuf")             \
+X(JSON_PATCH, "application/json-patch+json")                       \
+X(MERGE_PATCH_JSON, "application/merge-patch+json")                \
+X(STRATEGIC_MERGE_PATCH, "application/strategic-merge-patch+json") \
+X(APPLY_PATCH_YAML, "application/apply-patch+yaml")
+```
+
+---
+
+### X
+
+```cpp
+#define X(name, str) CT_##name,
+```
+
+---
+
+### HTTP_CODES
+
+```cpp
+#define HTTP_CODES(X)
+```
+
+---
+
+### HTTP_CODE_EXTRA
+
+```cpp
+#define HTTP_CODE_EXTRA(Y) Y(UseProxy, 305)                            \
+Y(unused, 306)                              \
+Y(PayloadTooLarge, 413)       \
+Y(UnprocessableEntity, 422)
+```
+
+---
+
+### X
+
+```cpp
+#define X(name, num, str) HTTPCode##name = num,
+```
+
+---
+
+### Y
+
+```cpp
+#define Y(name, num) HTTPCode##name = num,
+```
+
+---
+
 ### ROUTER_ERROR
 
 ```cpp
@@ -69,80 +149,28 @@
 
 ---
 
+### HTTPContentType
+
+```cpp
+enum HTTPContentType
+```
+
+| Value        | Description |
+| ------------ | ----------- |
+| `CT_UNKNOWN` |             |
+| `CT_COUNT`   |             |
+
+---
+
 ### HTTPCode
 
 ```cpp
 enum HTTPCode
 ```
 
-| Value                                   | Description |
-| --------------------------------------- | ----------- |
-| `HTTPCodeInitValue`                     |             |
-| `HTTPCodeContinue`                      |             |
-| `HTTPCodeSwitchingProtocols`            |             |
-| `HTTPCodeProcessing`                    |             |
-| `HTTPCodeEarlyHints`                    |             |
-| `HTTPCodeOK`                            |             |
-| `HTTPCodeCreated`                       |             |
-| `HTTPCodeAccepted`                      |             |
-| `HTTPCodeNonAuthoritativeInformation`   |             |
-| `HTTPCodeNoContent`                     |             |
-| `HTTPCodeResetContent`                  |             |
-| `HTTPCodePartialContent`                |             |
-| `HTTPCodeMultiStatus`                   |             |
-| `HTTPCodeAlreadyReported`               |             |
-| `HTTPCodeIMUsed`                        |             |
-| `HTTPCodeMultipleChoices`               |             |
-| `HTTPCodeMovedPermanently`              |             |
-| `HTTPCodeFound`                         |             |
-| `HTTPCodeSeeOther`                      |             |
-| `HTTPCodeNotModified`                   |             |
-| `HTTPCodeUseProxy`                      |             |
-| `HTTPCodeunused`                        |             |
-| `HTTPCodeTemporaryRedirect`             |             |
-| `HTTPCodePermanentRedirect`             |             |
-| `HTTPCodeBadRequest`                    |             |
-| `HTTPCodeUnauthorized`                  |             |
-| `HTTPCodePaymentRequired`               |             |
-| `HTTPCodeForbidden`                     |             |
-| `HTTPCodeNotFound`                      |             |
-| `HTTPCodeMethodNotAllowed`              |             |
-| `HTTPCodeNotAcceptable`                 |             |
-| `HTTPCodeProxyAuthenticationRequired`   |             |
-| `HTTPCodeRequestTimeout`                |             |
-| `HTTPCodeConflict`                      |             |
-| `HTTPCodeGone`                          |             |
-| `HTTPCodeLengthRequired`                |             |
-| `HTTPCodePreconditionFailed`            |             |
-| `HTTPCodeContentTooLarge`               |             |
-| `HTTPCodePayloadTooLarge`               |             |
-| `HTTPCodeURITooLong`                    |             |
-| `HTTPCodeUnsupportedMediaType`          |             |
-| `HTTPCodeRangeNotSatisfiable`           |             |
-| `HTTPCodeExpectationFailed`             |             |
-| `HTTPCodeImATeapot`                     |             |
-| `HTTPCodeMisdirectedRequest`            |             |
-| `HTTPCodeUnprocessableContent`          |             |
-| `HTTPCodeUnprocessableEntity`           |             |
-| `HTTPCodeLocked`                        |             |
-| `HTTPCodeFailedDependency`              |             |
-| `HTTPCodeTooEarly`                      |             |
-| `HTTPCodeUpgradeRequired`               |             |
-| `HTTPCodePreconditionRequired`          |             |
-| `HTTPCodeTooManyRequests`               |             |
-| `HTTPCodeRequestHeaderFieldsTooLarge`   |             |
-| `HTTPCodeUnavailableForLegalReasons`    |             |
-| `HTTPCodeInternalServerError`           |             |
-| `HTTPCodeNotImplemented`                |             |
-| `HTTPCodeBadGateway`                    |             |
-| `HTTPCodeServiceUnavailable`            |             |
-| `HTTPCodeGatewayTimeout`                |             |
-| `HTTPCodeHTTPVersionNotSupported`       |             |
-| `HTTPCodeVariantAlsoNegotiates`         |             |
-| `HTTPCodeInsufficientStorage`           |             |
-| `HTTPCodeLoopDetected`                  |             |
-| `HTTPCodeNotExtended`                   |             |
-| `HTTPCodeNetworkAuthenticationRequired` |             |
+| Value               | Description |
+| ------------------- | ----------- |
+| `HTTPCodeInitValue` |             |
 
 ---
 
@@ -164,6 +192,18 @@ enum HTTPMethod
 | `HTTPMethodOPTIONS` |             |
 | `HTTPMethodTRACE`   |             |
 | `HTTPMethodPATCH`   |             |
+
+---
+
+### HTTPRequestBodyTypes
+
+```cpp
+enum HTTPRequestBodyTypes
+```
+
+| Value                     | Description |
+| ------------------------- | ----------- |
+| `HTTPRequestBodyTypeJSON` |             |
 
 ---
 
@@ -230,10 +270,26 @@ using RouteHandler = void
 
 ---
 
-### HTTPClass
+### HTTPContentTypeToString
 
 ```cpp
-char const * HTTPClass(enum HTTPCode)
+const char * HTTPContentTypeToString(enum HTTPContentType t)
+```
+
+---
+
+### StringToHTTPContentType
+
+```cpp
+enum HTTPContentType StringToHTTPContentType(const char * s)
+```
+
+---
+
+### HTTPStatusClass
+
+```cpp
+const char * HTTPStatusClass(enum HTTPCode code)
 ```
 
 ---
@@ -241,7 +297,7 @@ char const * HTTPClass(enum HTTPCode)
 ### HTTPStatusCodeToString
 
 ```cpp
-char const * HTTPStatusCodeToString(enum HTTPCode, bool)
+const char * HTTPStatusCodeToString(enum HTTPCode code, bool message)
 ```
 
 ---
@@ -1051,6 +1107,7 @@ struct HTTPRequest
 | `u_int16_t`       | [`port`](#port)                     |             |
 | `enum HTTPCode`   | [`bail_resp_code`](#bail_resp_code) |             |
 | `HashMap *`       | [`headers`](#headers)               |             |
+| `void *`          | [`body`](#body)                     |             |
 | `HashMap *`       | [`path_params`](#path_params)       |             |
 
 ---
@@ -1135,6 +1192,14 @@ HashMap * headers
 
 ---
 
+#### body
+
+```cpp
+void * body
+```
+
+---
+
 #### path_params
 
 ```cpp
@@ -1155,7 +1220,7 @@ struct HTTPResponse
 | `char *`        | [`version`](#version-1)             |             |
 | `enum HTTPCode` | [`response_code`](#response_code)   |             |
 | `HashMap *`     | [`headers`](#headers-1)             |             |
-| `char *`        | [`body`](#body)                     |             |
+| `char *`        | [`body`](#body-1)                   |             |
 
 ---
 
@@ -1252,15 +1317,16 @@ struct HTTPRequestParser
 
 ### Public Attributes
 
-| Return                           | Name                                              | Description |
-| -------------------------------- | ------------------------------------------------- | ----------- |
-| `enum HTTPRequestParserState`    | [`state`](#state)                                 |             |
-| `char`                           | [`hold_linefeed_newline`](#hold_linefeed_newline) |             |
-| `size_t`                         | [`buffer_cursor`](#buffer_cursor)                 |             |
-| `DynString *`                    | [`hold`](#hold)                                   |             |
-| `size_t`                         | [`hold_cursor`](#hold_cursor)                     |             |
-| `char *`                         | [`header_key`](#header_key)                       |             |
-| `struct HttpRequestParserConfig` | [`config`](#config)                               |             |
+| Return                           | Name                                                    | Description |
+| -------------------------------- | ------------------------------------------------------- | ----------- |
+| `enum HTTPRequestParserState`    | [`state`](#state)                                       |             |
+| `char`                           | [`hold_linefeed_newline`](#hold_linefeed_newline)       |             |
+| `size_t`                         | [`buffer_cursor`](#buffer_cursor)                       |             |
+| `DynString *`                    | [`hold`](#hold)                                         |             |
+| `size_t`                         | [`hold_cursor`](#hold_cursor)                           |             |
+| `char *`                         | [`header_key`](#header_key)                             |             |
+| `size_t`                         | [`content_length_remaining`](#content_length_remaining) |             |
+| `struct HttpRequestParserConfig` | [`config`](#config)                                     |             |
 
 ---
 
@@ -1308,6 +1374,14 @@ size_t hold_cursor
 
 ```cpp
 char * header_key
+```
+
+---
+
+#### content_length_remaining
+
+```cpp
+size_t content_length_remaining
 ```
 
 ---

@@ -7,10 +7,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#define ASSERT_HEADER(key, expected_val)                                    \
-    TestCaseVerify(true, "ensure header " key " is correct",                \
-                   request_obj->headers != NULL &&                          \
-                       strcmp(HashMapGet(request_obj->headers, key)->value, \
+#define ASSERT_HEADER(key, expected_val)                                \
+    TestCaseVerify(true, "ensure header " key " is correct",            \
+                   request->headers != NULL &&                          \
+                       strcmp(HashMapGet(request->headers, key)->value, \
                               expected_val) == 0);
 
 typedef struct
@@ -66,12 +66,12 @@ static const char *chunkIterNext(ChunkIter *it)
     chunkIterFree(&it);            \
     free(buffer);                  \
     HTTPRequestParserFree(parser); \
-    HTTPRequestFree(request_obj);
+    HTTPRequestFree(request);
 
 #define CLEANUP_NON_CHUNKED_TEST   \
     free(buffer);                  \
     HTTPRequestParserFree(parser); \
-    HTTPRequestFree(request_obj);
+    HTTPRequestFree(request);
 
 static void testSimpleGETRequest()
 {
@@ -82,9 +82,9 @@ static void testSimpleGETRequest()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser =
         HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
@@ -92,21 +92,21 @@ static void testSimpleGETRequest()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is done",
                    parser_return == HTTPRequestParserReturnDone);
 
     TestCaseVerify(true, "ensure http request method is GET",
-                   request_obj->method == HTTPMethodGET);
+                   request->method == HTTPMethodGET);
     TestCaseVerify(false, "ensure http request port is 8080",
-                   request_obj->port == 8080);
+                   request->port == 8080);
     TestCaseVerify(true, "ensure http request full_path is /",
-                   request_obj->full_path != NULL &&
-                       strcmp(request_obj->full_path, "/") == 0);
+                   request->full_path != NULL &&
+                       strcmp(request->full_path, "/") == 0);
     TestCaseVerify(true, "ensure http request version is 1.1",
-                   request_obj->version &&
-                       strcmp(request_obj->version, "HTTP/1.1") == 0);
+                   request->version &&
+                       strcmp(request->version, "HTTP/1.1") == 0);
 
     ASSERT_HEADER("Host", "localhost:8080");
     ASSERT_HEADER("User-Agent", "curl/8.7.1");
@@ -124,9 +124,9 @@ static void testPathIsTooLong()
         "8.7.1\r\nAccept: */*\r\n\r\n");
     TestCaseVerify(true, "Ensure long buffer is not NULL", buffer != NULL);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     // set max_path to be 20 to test if parser will return an error and set bail
     // to 414
@@ -146,8 +146,8 @@ static void testPathIsTooLong()
     // int i = 0;
     while ((chunk = chunkIterNext(&it)) != NULL)
     {
-        parser_return = HTTPRequestParserParse(parser, request_obj,
-                                               (char *)chunk, strlen(chunk));
+        parser_return = HTTPRequestParserParse(parser, request, (char *)chunk,
+                                               strlen(chunk));
         if (parser_return != HTTPRequestParserReturnError)
         {
             exit(1);
@@ -156,7 +156,7 @@ static void testPathIsTooLong()
                        parser_return == HTTPRequestParserReturnError);
         TestCaseVerify(true,
                        "ensure http request has a correct bail status code",
-                       request_obj->bail_resp_code == HTTPCodeURITooLong);
+                       request->bail_resp_code == HTTPCodeURITooLong);
         break;
         // i++;
     }
@@ -203,9 +203,9 @@ static void testLongPath()
 
     TestCaseVerify(true, "Ensure long buffer is not NULL", buffer != NULL);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser = HTTPRequestParserInit(
         (struct HttpRequestParserConfig){.request_buffer_size = 1024,
@@ -226,8 +226,8 @@ static void testLongPath()
     // 2126 bytes total
     while ((chunk = chunkIterNext(&it)) != NULL)
     {
-        parser_return = HTTPRequestParserParse(parser, request_obj,
-                                               (char *)chunk, strlen(chunk));
+        parser_return = HTTPRequestParserParse(parser, request, (char *)chunk,
+                                               strlen(chunk));
         if (i == 0)
         {
             TestCaseVerify(true, "ensure after chunk 0, parser returns hungry",
@@ -246,14 +246,14 @@ static void testLongPath()
         i++;
     }
     TestCaseVerify(true, "ensure http request method is GET",
-                   request_obj->method == HTTPMethodGET);
+                   request->method == HTTPMethodGET);
     TestCaseVerify(false, "ensure http request port is 8080",
-                   request_obj->port == 8080);
+                   request->port == 8080);
     TestCaseVerify(
         true, "ensure http request full_path is /'a' * 2048",
-        request_obj->full_path != NULL &&
+        request->full_path != NULL &&
             strcmp(
-                request_obj->full_path,
+                request->full_path,
                 "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -289,8 +289,8 @@ static void testLongPath()
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                 "aaa") == 0);
     TestCaseVerify(true, "ensure http request version is 1.1",
-                   request_obj->version &&
-                       strcmp(request_obj->version, "HTTP/1.1") == 0);
+                   request->version &&
+                       strcmp(request->version, "HTTP/1.1") == 0);
     ASSERT_HEADER("Host", "localhost:8080");
     ASSERT_HEADER("User-Agent", "curl/8.7.1");
 
@@ -307,9 +307,9 @@ static void testInValidVersionLowercase()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser =
         HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
@@ -317,12 +317,12 @@ static void testInValidVersionLowercase()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is error",
                    parser_return == HTTPRequestParserReturnError);
     TestCaseVerify(true, "ensure http request is 404",
-                   request_obj->bail_resp_code == HTTPCodeBadRequest);
+                   request->bail_resp_code == HTTPCodeBadRequest);
 
     CLEANUP_NON_CHUNKED_TEST
 }
@@ -337,9 +337,9 @@ static void testInValidVersionTooLong()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser =
         HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
@@ -347,12 +347,12 @@ static void testInValidVersionTooLong()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is error",
                    parser_return == HTTPRequestParserReturnError);
     TestCaseVerify(true, "ensure http request is 400",
-                   request_obj->bail_resp_code == HTTPCodeBadRequest);
+                   request->bail_resp_code == HTTPCodeBadRequest);
 
     CLEANUP_NON_CHUNKED_TEST
 }
@@ -373,9 +373,9 @@ static void testTooManyHeaders()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser = HTTPRequestParserInit(
         (struct HttpRequestParserConfig){.request_buffer_size = 1024,
@@ -388,12 +388,12 @@ static void testTooManyHeaders()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is error",
                    parser_return == HTTPRequestParserReturnError);
     TestCaseVerify(true, "ensure http request is 431",
-                   request_obj->bail_resp_code ==
+                   request->bail_resp_code ==
                        HTTPCodeRequestHeaderFieldsTooLarge);
 
     CLEANUP_NON_CHUNKED_TEST
@@ -410,9 +410,9 @@ static void testHeaderKeyTooLong()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser = HTTPRequestParserInit(
         (struct HttpRequestParserConfig){.request_buffer_size = 1024,
@@ -425,12 +425,12 @@ static void testHeaderKeyTooLong()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is error",
                    parser_return == HTTPRequestParserReturnError);
     TestCaseVerify(true, "ensure http request is 431",
-                   request_obj->bail_resp_code ==
+                   request->bail_resp_code ==
                        HTTPCodeRequestHeaderFieldsTooLarge);
 
     CLEANUP_NON_CHUNKED_TEST
@@ -446,9 +446,9 @@ static void testHeaderValueTooLong()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser = HTTPRequestParserInit(
         (struct HttpRequestParserConfig){.request_buffer_size = 1024,
@@ -461,12 +461,12 @@ static void testHeaderValueTooLong()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is error",
                    parser_return == HTTPRequestParserReturnError);
     TestCaseVerify(true, "ensure http request is 431",
-                   request_obj->bail_resp_code ==
+                   request->bail_resp_code ==
                        HTTPCodeRequestHeaderFieldsTooLarge);
 
     CLEANUP_NON_CHUNKED_TEST
@@ -492,9 +492,9 @@ static void testAnotherGETRequest()
 
     size_t buffer_len = strlen(buffer);
 
-    HTTPRequest *request_obj = HTTPRequestInit();
+    HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
-                   request_obj != NULL);
+                   request != NULL);
 
     HTTPRequestParser *parser =
         HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
@@ -502,24 +502,24 @@ static void testAnotherGETRequest()
                    parser != NULL);
 
     enum HTTPRequestParserReturn parser_return =
-        HTTPRequestParserParse(parser, request_obj, buffer, buffer_len);
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
 
     TestCaseVerify(true, "ensure parser_return is done",
                    parser_return == HTTPRequestParserReturnDone);
 
     TestCaseVerify(true, "ensure http request method is GET",
-                   request_obj->method == HTTPMethodGET);
+                   request->method == HTTPMethodGET);
     TestCaseVerify(false, "ensure http request port is 8080",
-                   request_obj->port == 8080);
+                   request->port == 8080);
     TestCaseVerify(
         true, "ensure http request full_path is correct",
-        request_obj->full_path != NULL &&
-            strcmp(request_obj->full_path,
+        request->full_path != NULL &&
+            strcmp(request->full_path,
                    "/api/v2/users/42/"
                    "orders?status=shipped&sort=date_desc&limit=25") == 0);
     TestCaseVerify(true, "ensure http request version is 1.1",
-                   request_obj->version &&
-                       strcmp(request_obj->version, "HTTP/1.1") == 0);
+                   request->version &&
+                       strcmp(request->version, "HTTP/1.1") == 0);
 
     ASSERT_HEADER("Host", "localhost:8080");
     ASSERT_HEADER("User-Agent", "curl/8.7.1");
@@ -531,6 +531,55 @@ static void testAnotherGETRequest()
     ASSERT_HEADER("Cache-Control", "no-cache");
     ASSERT_HEADER("Connection", "keep-alive");
     ASSERT_HEADER("X-Request-ID", "7f3c2a9e-5b1d-4e8a-9c6f-0d2b4a8e1f37");
+
+    CLEANUP_NON_CHUNKED_TEST
+}
+
+static void testSimplePOSTRequest()
+{
+    char *buffer =
+        StringInit("POST /api/v2/users/42/orders HTTP/1.1\r\n"
+                   "Host: localhost:8080\r\n"
+                   "Content-Type: application/json\r\n"
+                   "Content-Length: 49\r\n"
+                   "\r\n"
+                   "{\"product_id\":1001,\"quantity\":3,\"currency\":\"USD\"}");
+    TestCaseVerify(true, "Ensure buffer is not NULL", buffer != NULL);
+
+    size_t buffer_len = strlen(buffer);
+
+    HTTPRequest *request = HTTPRequestInit();
+    TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
+                   request != NULL);
+
+    HTTPRequestParser *parser =
+        HTTPRequestParserInit(HTTP_REQUEST_PARSER_DEFAULT_CONFIG);
+    TestCaseVerify(true, "Ensure HTTPRequestParserInit returns non NULL",
+                   parser != NULL);
+
+    enum HTTPRequestParserReturn parser_return =
+        HTTPRequestParserParse(parser, request, buffer, buffer_len);
+
+    TestCaseVerify(true, "ensure parser_return is done",
+                   parser_return == HTTPRequestParserReturnDone);
+
+    TestCaseVerify(true, "ensure http request method is POST",
+                   request->method == HTTPMethodPOST);
+    TestCaseVerify(false, "ensure http request port is 8080",
+                   request->port == 8080);
+    TestCaseVerify(true, "ensure http request full_path is correct",
+                   request->full_path != NULL &&
+                       strcmp(request->full_path, "/api/v2/users/42/orders") ==
+                           0);
+    TestCaseVerify(true, "ensure http request version is 1.1",
+                   request->version &&
+                       strcmp(request->version, "HTTP/1.1") == 0);
+
+    ASSERT_HEADER("Host", "localhost:8080");
+    ASSERT_HEADER("Content-Type", "application/json");
+    ASSERT_HEADER("Content-Length", "49");
+
+    TestCaseVerify(true, "ensure body is not NULL", request->body != NULL);
 
     CLEANUP_NON_CHUNKED_TEST
 }
@@ -559,6 +608,7 @@ static void testParserShouldBeHappy()
     testSimpleGETRequest();
     testLongPath();
     testAnotherGETRequest();
+    testSimplePOSTRequest();
 }
 
 extern void TestHTTPRequestParser()
