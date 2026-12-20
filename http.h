@@ -193,7 +193,14 @@ typedef struct
     u_int16_t port; // 8080
     enum HTTPCode bail_resp_code;
     HashMap *headers;
-    void *body;
+
+    struct
+    {
+        enum HTTPContentType type;
+        void *value;
+        size_t length;
+    } body;
+
     HashMap *path_params;
 } HTTPRequest;
 
@@ -399,7 +406,14 @@ typedef struct
     DynString *hold;
     size_t hold_cursor;
     char *header_key;
-    size_t content_length_remaining;
+
+    struct
+    {
+        size_t content_length;
+        size_t content_length_cursor;
+        uint8_t *value;
+    } body;
+
     struct HttpRequestParserConfig config;
 } HTTPRequestParser;
 

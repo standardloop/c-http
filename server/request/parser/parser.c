@@ -9,6 +9,7 @@
 #include <standardloop/logger.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #define ENTER_FUNC // Log(TRACE, "entering %s", __FUNCTION__);
@@ -217,7 +218,9 @@ HTTPRequestParserInit(struct HttpRequestParserConfig config)
     parser->buffer_cursor = 0;
     parser->hold_cursor = 0;
 
-    parser->content_length_remaining = 0;
+    parser->body.content_length_cursor = 0;
+    parser->body.content_length = 0;
+    parser->body.value = NULL;
 
     // holds a header key until the value is found.
     parser->header_key = NULL;
@@ -254,11 +257,39 @@ handleHTTPRequestParserStateBodyFixed(HTTPRequestParser *parser,
                                       size_t buffer_len)
 {
     assert(parser->state == HTTPRequestParserStateBodyFixed);
+    assert(parser->body.value != NULL);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
         return HTTPRequestParserReturnError;
     }
-    return 0;
+
+    while (parser->body.content_length > parser->body.content_length_cursor)
+    {
+        if (parser->buffer_cursor == buffer_len - 1)
+        {
+            parser->buffer_cursor = 0;
+            maintainHTTPRequestParserState(parser,
+                                           HTTPRequestParserStateBodyFixed);
+            return HTTPRequestParserReturnHungry;
+        }
+        parser->body.value[parser->body.content_length_cursor] =
+            buffer[parser->buffer_cursor];
+        parser->buffer_cursor++;
+        parser->body.content_length_cursor++;
+    }
+
+    // fill in request body now
+    // TODO
+
+    parser->body.value[parser->body.content_length] = NULL_CHAR;
+
+    printf("------------------------\n");
+    printf("JOSH: %s\n", (char *)parser->body.value);
+    printf("------------------------\n");
+
+    parser->state = HTTPRequestParserStateEndStream;
+    return handleHTTPRequestParserStateEndStream(parser, request, buffer,
+                                                 buffer_len);
 }
 
 static enum HTTPRequestParserReturn
@@ -300,7 +331,6 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
             return HTTPRequestParserReturnError;
         }
     }
-    parser->buffer_cursor = 0;
 
     bool found_chunked = false;
     bool found_content_length = false;
@@ -336,7 +366,6 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
         long content_length_long =
             strtol(content_length->value, &endptr, 10); // Base 10
 
-        // Check for conversion errors or overflow
         if (endptr == content_length->value || *endptr != '\0')
         {
             Log(ERROR, "conten length is not a value number input");
@@ -351,7 +380,8 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
             request->bail_resp_code = HTTPCodeBadRequest;
             return HTTPRequestParserReturnError;
         }
-        else if (content_length_long > INT_MAX || content_length_long < INT_MIN)
+        else if (content_length_long > INT_MAX - 1 ||
+                 content_length_long < INT_MIN)
         {
             Log(ERROR, "content length out of int range");
             request->bail_resp_code = HTTPCodeBadRequest;
@@ -363,11 +393,19 @@ handleHTTPRequestParserStateNewLineEnd(HTTPRequestParser *parser,
             request->bail_resp_code = HTTPCodeBadRequest;
             return HTTPRequestParserReturnError;
         }
-        else
+
+        size_t content_length_final = (size_t)content_length_long;
+        parser->body.content_length_cursor = 0;
+        parser->body.content_length = content_length_final;
+        parser->body.value =
+            malloc(sizeof(uint8_t) * (parser->body.content_length + 1));
+        if (parser->body.value == NULL)
         {
-            size_t result = (size_t)content_length_long;
-            parser->content_length_remaining = result;
+            Log(ERROR, "can't allocate enough memory for body");
+            request->bail_resp_code = HTTPCodeServiceUnavailable;
+            return HTTPRequestParserReturnError;
         }
+
         parser->state = HTTPRequestParserStateBodyFixed;
         return handleHTTPRequestParserStateBodyFixed(parser, request, buffer,
                                                      buffer_len);

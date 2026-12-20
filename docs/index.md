@@ -17,6 +17,8 @@
 | [`HTTPServerConfig`](#httpserverconfig)               |             |
 | [`HTTPRequestParser`](#httprequestparser)             |             |
 | [`HttpRequestParserConfig`](#httprequestparserconfig) |             |
+| [`[struct].body`](#structbody)                        |             |
+| [`[struct].body`](#structbody-1)                      |             |
 
 ## Macros
 
@@ -1095,20 +1097,20 @@ struct HTTPRequest
 
 ### Public Attributes
 
-| Return            | Name                                | Description |
-| ----------------- | ----------------------------------- | ----------- |
-| `int`             | [`client_socket`](#client_socket)   |             |
-| `enum HTTPMethod` | [`method`](#method-1)               |             |
-| `char *`          | [`full_path`](#full_path)           |             |
-| `char *`          | [`path`](#path)                     |             |
-| `HashMap *`       | [`query_params`](#query_params)     |             |
-| `char *`          | [`version`](#version)               |             |
-| `char *`          | [`host`](#host)                     |             |
-| `u_int16_t`       | [`port`](#port)                     |             |
-| `enum HTTPCode`   | [`bail_resp_code`](#bail_resp_code) |             |
-| `HashMap *`       | [`headers`](#headers)               |             |
-| `void *`          | [`body`](#body)                     |             |
-| `HashMap *`       | [`path_params`](#path_params)       |             |
+| Return                                                                  | Name                                | Description |
+| ----------------------------------------------------------------------- | ----------------------------------- | ----------- |
+| `int`                                                                   | [`client_socket`](#client_socket)   |             |
+| `enum HTTPMethod`                                                       | [`method`](#method-1)               |             |
+| `char *`                                                                | [`full_path`](#full_path)           |             |
+| `char *`                                                                | [`path`](#path)                     |             |
+| `HashMap *`                                                             | [`query_params`](#query_params)     |             |
+| `char *`                                                                | [`version`](#version)               |             |
+| `char *`                                                                | [`host`](#host)                     |             |
+| `u_int16_t`                                                             | [`port`](#port)                     |             |
+| `enum HTTPCode`                                                         | [`bail_resp_code`](#bail_resp_code) |             |
+| `HashMap *`                                                             | [`headers`](#headers)               |             |
+| `struct HTTPRequest::@157223126264372153144340114150310140004340236306` | [`body`](#body)                     |             |
+| `HashMap *`                                                             | [`path_params`](#path_params)       |             |
 
 ---
 
@@ -1195,7 +1197,7 @@ HashMap * headers
 #### body
 
 ```cpp
-void * body
+struct HTTPRequest::@157223126264372153144340114150310140004340236306 body
 ```
 
 ---
@@ -1204,6 +1206,44 @@ void * body
 
 ```cpp
 HashMap * path_params
+```
+
+## [struct].body
+
+```cpp
+struct [struct].body
+```
+
+### Public Attributes
+
+| Return                 | Name                | Description |
+| ---------------------- | ------------------- | ----------- |
+| `enum HTTPContentType` | [`type`](#type)     |             |
+| `void *`               | [`value`](#value)   |             |
+| `size_t`               | [`length`](#length) |             |
+
+---
+
+#### type
+
+```cpp
+enum HTTPContentType type
+```
+
+---
+
+#### value
+
+```cpp
+void * value
+```
+
+---
+
+#### length
+
+```cpp
+size_t length
 ```
 
 ## HTTPResponse
@@ -1317,16 +1357,16 @@ struct HTTPRequestParser
 
 ### Public Attributes
 
-| Return                           | Name                                                    | Description |
-| -------------------------------- | ------------------------------------------------------- | ----------- |
-| `enum HTTPRequestParserState`    | [`state`](#state)                                       |             |
-| `char`                           | [`hold_linefeed_newline`](#hold_linefeed_newline)       |             |
-| `size_t`                         | [`buffer_cursor`](#buffer_cursor)                       |             |
-| `DynString *`                    | [`hold`](#hold)                                         |             |
-| `size_t`                         | [`hold_cursor`](#hold_cursor)                           |             |
-| `char *`                         | [`header_key`](#header_key)                             |             |
-| `size_t`                         | [`content_length_remaining`](#content_length_remaining) |             |
-| `struct HttpRequestParserConfig` | [`config`](#config)                                     |             |
+| Return                                                                        | Name                                              | Description |
+| ----------------------------------------------------------------------------- | ------------------------------------------------- | ----------- |
+| `enum HTTPRequestParserState`                                                 | [`state`](#state)                                 |             |
+| `char`                                                                        | [`hold_linefeed_newline`](#hold_linefeed_newline) |             |
+| `size_t`                                                                      | [`buffer_cursor`](#buffer_cursor)                 |             |
+| `DynString *`                                                                 | [`hold`](#hold)                                   |             |
+| `size_t`                                                                      | [`hold_cursor`](#hold_cursor)                     |             |
+| `char *`                                                                      | [`header_key`](#header_key)                       |             |
+| `struct HTTPRequestParser::@161136106103327141225025075220310233241243073242` | [`body`](#body-2)                                 |             |
+| `struct HttpRequestParserConfig`                                              | [`config`](#config)                               |             |
 
 ---
 
@@ -1378,10 +1418,10 @@ char * header_key
 
 ---
 
-#### content_length_remaining
+#### body
 
 ```cpp
-size_t content_length_remaining
+struct HTTPRequestParser::@161136106103327141225025075220310233241243073242 body
 ```
 
 ---
@@ -1390,6 +1430,44 @@ size_t content_length_remaining
 
 ```cpp
 struct HttpRequestParserConfig config
+```
+
+## [struct].body
+
+```cpp
+struct [struct].body
+```
+
+### Public Attributes
+
+| Return      | Name                                              | Description |
+| ----------- | ------------------------------------------------- | ----------- |
+| `size_t`    | [`content_length`](#content_length)               |             |
+| `size_t`    | [`content_length_cursor`](#content_length_cursor) |             |
+| `uint8_t *` | [`value`](#value-1)                               |             |
+
+---
+
+#### content_length
+
+```cpp
+size_t content_length
+```
+
+---
+
+#### content_length_cursor
+
+```cpp
+size_t content_length_cursor
+```
+
+---
+
+#### value
+
+```cpp
+uint8_t * value
 ```
 
 ## HttpRequestParserConfig
@@ -1455,4 +1533,80 @@ u_int32_t max_headers_total_length
 
 ```cpp
 u_int16_t max_header_count
+```
+
+## [struct].body
+
+```cpp
+struct [struct].body
+```
+
+### Public Attributes
+
+| Return                 | Name                | Description |
+| ---------------------- | ------------------- | ----------- |
+| `enum HTTPContentType` | [`type`](#type)     |             |
+| `void *`               | [`value`](#value)   |             |
+| `size_t`               | [`length`](#length) |             |
+
+---
+
+#### type
+
+```cpp
+enum HTTPContentType type
+```
+
+---
+
+#### value
+
+```cpp
+void * value
+```
+
+---
+
+#### length
+
+```cpp
+size_t length
+```
+
+## [struct].body
+
+```cpp
+struct [struct].body
+```
+
+### Public Attributes
+
+| Return      | Name                                              | Description |
+| ----------- | ------------------------------------------------- | ----------- |
+| `size_t`    | [`content_length`](#content_length)               |             |
+| `size_t`    | [`content_length_cursor`](#content_length_cursor) |             |
+| `uint8_t *` | [`value`](#value-1)                               |             |
+
+---
+
+#### content_length
+
+```cpp
+size_t content_length
+```
+
+---
+
+#### content_length_cursor
+
+```cpp
+size_t content_length_cursor
+```
+
+---
+
+#### value
+
+```cpp
+uint8_t * value
 ```

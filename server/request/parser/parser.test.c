@@ -579,7 +579,8 @@ static void testSimplePOSTRequest()
     ASSERT_HEADER("Content-Type", "application/json");
     ASSERT_HEADER("Content-Length", "49");
 
-    TestCaseVerify(true, "ensure body is not NULL", request->body != NULL);
+    TestCaseVerify(true, "ensure body is not NULL",
+                   request->body.value != NULL);
 
     CLEANUP_NON_CHUNKED_TEST
 }
