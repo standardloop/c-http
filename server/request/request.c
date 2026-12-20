@@ -10,8 +10,8 @@
 #include <unistd.h>     // write() close()
 
 #include "../../http.h"
-#include "standardloop/collections.h"
-
+#include <standardloop/collections.h>
+#include <standardloop/json.h>
 #include <standardloop/logger.h>
 #include <standardloop/util.h>
 
@@ -66,12 +66,14 @@ void HTTPRequestFree(HTTPRequest *request)
         {
             // FreeHashMap(request->path_params);
         }
-        // if (request->body != NULL)
-        // {
-        //     // FIXME: check body type
-        //     // free(request->body);
-        //     FreeJSON(request->body);
-        // }
+        if (request->body.value != NULL)
+        {
+            // FIXME: check body type
+            if (request->body.type == CT_JSON)
+            {
+                JSONFree(request->body.value);
+            }
+        }
         free(request);
     }
 }

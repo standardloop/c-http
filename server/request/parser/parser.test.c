@@ -80,7 +80,7 @@ static void testSimpleGETRequest()
                    "8.7.1\r\nAccept: */*\r\n\r\n");
     TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -305,7 +305,7 @@ static void testInValidVersionLowercase()
                    "8.7.1\r\nAccept: */*\r\n\r\n");
     TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -335,7 +335,7 @@ static void testInValidVersionTooLong()
                               "8.7.1\r\nAccept: */*\r\n\r\n");
     TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -371,7 +371,7 @@ static void testTooManyHeaders()
         "8.7.1\r\nAccept: */*\r\nfoo1: bar\r\nfoo2: bar\r\nfoo2: bar\r\n\r\n");
     TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -408,7 +408,7 @@ static void testHeaderKeyTooLong()
         "bar\r\n\r\n");
     TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -444,7 +444,7 @@ static void testHeaderValueTooLong()
                               "thisvalueistoolongthisvalueistoolong\r\n\r\n");
     TestCaseVerify(true, "Ensure simple_request is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -490,7 +490,7 @@ static void testAnotherGETRequest()
         "\r\n");
     TestCaseVerify(true, "Ensure buffer is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",
@@ -541,12 +541,11 @@ static void testSimplePOSTRequest()
         StringInit("POST /api/v2/users/42/orders HTTP/1.1\r\n"
                    "Host: localhost:8080\r\n"
                    "Content-Type: application/json\r\n"
-                   "Content-Length: 49\r\n"
-                   "\r\n"
+                   "Content-Length: 49\r\n\r\n"
                    "{\"product_id\":1001,\"quantity\":3,\"currency\":\"USD\"}");
     TestCaseVerify(true, "Ensure buffer is not NULL", buffer != NULL);
 
-    size_t buffer_len = strlen(buffer);
+    size_t buffer_len = strlen(buffer) + 1;
 
     HTTPRequest *request = HTTPRequestInit();
     TestCaseVerify(true, "Ensure HTTPRequestInit returns non NULL",

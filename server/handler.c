@@ -235,12 +235,13 @@ extern void HandleStaticPath(int client_socket, char *path)
         return;
     }
     size_t bytes_read;
-    char buffer[BUFFER_SIZE];
+    char buffer[SL_HTTP_REQUEST_BUFFER_SIZE];
     snprintf(buffer, strlen("HTTP/1.1 200 OK\r\n\r\n") + 1,
              "HTTP/1.1 200 OK\r\n\r\n"); // FIXME, clean thi sup
     write(client_socket, buffer, strlen(buffer));
 
-    while ((bytes_read = fread(buffer, 1, BUFFER_SIZE, file)) > 0)
+    while ((bytes_read = fread(buffer, 1, SL_HTTP_REQUEST_BUFFER_SIZE, file)) >
+           0)
     {
         write(client_socket, buffer, bytes_read);
     }

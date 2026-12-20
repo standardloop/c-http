@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <sys/_types/_u_int16_t.h>
 
-#define BUFFER_SIZE 1024
+#define SL_HTTP_REQUEST_BUFFER_SIZE 1024
 #define MAX_LINE_LENGTH 50
 #define ERROR_SIZE_T 0
 

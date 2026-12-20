@@ -1,12 +1,12 @@
 #include "../../../http.h"
-#include "standardloop/collections.h"
-#include "standardloop/util.h"
-#include <_stdio.h>
 #include <assert.h>
 #include <errno.h>
 #include <limits.h>
+#include <standardloop/collections.h>
 #include <standardloop/dynstring.h>
+#include <standardloop/json.h>
 #include <standardloop/logger.h>
+#include <standardloop/util.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -251,6 +251,34 @@ handleHTTPRequestParserStateEndStream(HTTPRequestParser *parser,
     return HTTPRequestParserReturnDone;
 }
 
+static void convertBodyToSpecificType(HTTPRequestParser *parser,
+                                      HTTPRequest *request)
+{
+    if (parser == NULL || request == NULL)
+    {
+        return;
+    }
+    // fix me hardcode
+
+    enum HTTPContentType type = StringToHTTPContentType(
+        HashMapGetValueDirect(request->headers, "Content-Type"));
+    if (type == CT_JSON)
+    {
+        request->body.value = StringToJSON((char *)parser->body.value,
+                                           parser->body.content_length);
+        request->body.type = CT_JSON;
+        request->body.length = 0; // TODO
+
+        // printf("------------------------\n");
+        // JSONPrint(request->body.value);
+        // printf("\n------------------------\n");
+    }
+    else
+    {
+        request->bail_resp_code = HTTPCodeUnsupportedMediaType;
+    }
+}
+
 static enum HTTPRequestParserReturn
 handleHTTPRequestParserStateBodyFixed(HTTPRequestParser *parser,
                                       HTTPRequest *request, char *buffer,
@@ -258,9 +286,21 @@ handleHTTPRequestParserStateBodyFixed(HTTPRequestParser *parser,
 {
     assert(parser->state == HTTPRequestParserStateBodyFixed);
     assert(parser->body.value != NULL);
+    assert(buffer[parser->buffer_cursor == NEWLINE_CHAR]);
     if (parser == NULL || request == NULL || buffer == NULL || buffer_len == 0)
     {
         return HTTPRequestParserReturnError;
+    }
+
+    if (parser->buffer_cursor == buffer_len - 1)
+    {
+        parser->buffer_cursor = 0;
+        maintainHTTPRequestParserState(parser, HTTPRequestParserStateBodyFixed);
+        return HTTPRequestParserReturnHungry;
+    }
+    else
+    {
+        parser->buffer_cursor++;
     }
 
     while (parser->body.content_length > parser->body.content_length_cursor)
@@ -280,12 +320,12 @@ handleHTTPRequestParserStateBodyFixed(HTTPRequestParser *parser,
 
     // fill in request body now
     // TODO
-
     parser->body.value[parser->body.content_length] = NULL_CHAR;
+    convertBodyToSpecificType(parser, request);
 
-    printf("------------------------\n");
-    printf("JOSH: %s\n", (char *)parser->body.value);
-    printf("------------------------\n");
+    // printf("------------------------\n");
+    // printf("JOSH: %s\n", (char *)parser->body.value);
+    // printf("------------------------\n");
 
     parser->state = HTTPRequestParserStateEndStream;
     return handleHTTPRequestParserStateEndStream(parser, request, buffer,
@@ -1075,11 +1115,16 @@ HTTPRequestParserParse(HTTPRequestParser *parser, HTTPRequest *request,
         return handleHTTPRequestParserStateNewLineEnd(parser, request, buffer,
                                                       buffer_len);
     }
-    // else if (parser->state == HTTPRequestParserStateBody)
-    // {
-    //     return handleHTTPRequestParserStateBody(parser, request, buffer,
-    //                                             buffer_len);
-    // }
+    else if (parser->state == HTTPRequestParserStateBodyFixed)
+    {
+        return handleHTTPRequestParserStateBodyFixed(parser, request, buffer,
+                                                     buffer_len);
+    }
+    else if (parser->state == HTTPRequestParserStateBodyChunked)
+    {
+        return handleHTTPRequestParserStateBodyChunked(parser, request, buffer,
+                                                       buffer_len);
+    }
     else if (parser->state == HTTPRequestParserStateEndStream)
     {
         return handleHTTPRequestParserStateEndStream(parser, request, buffer,

@@ -26,18 +26,18 @@ const char *METHOD_NOT_SUPP_STRING =
 static char *generateResponseDate();
 static HashMap *generateDefaultResponseHeaders();
 
-#define DATE_BUFFER_SIZE 100
+#define DATE_SL_HTTP_REQUEST_BUFFER_SIZE 100
 
 static char *generateResponseDate()
 {
-    char *date_string = malloc(sizeof(char) * DATE_BUFFER_SIZE);
+    char *date_string = malloc(sizeof(char) * DATE_SL_HTTP_REQUEST_BUFFER_SIZE);
     if (date_string == NULL)
     {
         return NULL;
     }
     time_t now = time(0);
     struct tm tm = *gmtime(&now);
-    strftime(date_string, sizeof(char) * DATE_BUFFER_SIZE,
+    strftime(date_string, sizeof(char) * DATE_SL_HTTP_REQUEST_BUFFER_SIZE,
              "%a, %d %b %Y %H:%M:%S GMT", &tm);
 
     return date_string;

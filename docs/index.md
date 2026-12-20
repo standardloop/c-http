@@ -24,10 +24,10 @@
 
 ---
 
-### BUFFER_SIZE
+### SL_HTTP_REQUEST_BUFFER_SIZE
 
 ```cpp
-#define BUFFER_SIZE 1024
+#define SL_HTTP_REQUEST_BUFFER_SIZE 1024
 ```
 
 ---
@@ -782,7 +782,7 @@ struct Scheduler
 | Return                  | Name                                | Description |
 | ----------------------- | ----------------------------------- | ----------- |
 | `enum ThreadPolicy`     | [`policy`](#policy)                 |             |
-| `int`                   | [`buffer_size`](#buffer_size-1)     |             |
+| `int`                   | [`buffer_size`](#buffer_size)       |             |
 | `int`                   | [`curr_size`](#curr_size)           |             |
 | `Queue *`               | [`buffer`](#buffer)                 |             |
 | `volatile sig_atomic_t` | [`cerver_running`](#cerver_running) |             |
