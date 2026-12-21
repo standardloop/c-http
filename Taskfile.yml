@@ -155,6 +155,7 @@ tasks:
           "libstandardloop-collections.dylib",
           "libstandardloop-testing.dylib",
           "libstandardloop-dynstring.dylib",
+          "libstandardloop-json.dylib",
         ]
     cmds:
       - |

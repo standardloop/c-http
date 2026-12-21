@@ -231,6 +231,18 @@ extern void HTTPRequestParserFree(HTTPRequestParser *parser)
 {
     if (parser != NULL)
     {
+        if (parser->hold != NULL)
+        {
+            DynStringFree(parser->hold);
+        }
+        if (parser->body.value != NULL)
+        {
+            free(parser->body.value);
+        }
+        if (parser->header_key != NULL)
+        {
+            free(parser->header_key);
+        }
         free(parser);
     }
 }
@@ -927,6 +939,7 @@ handleHTTPRequestParserStatePath(HTTPRequestParser *parser,
         }
         else if (path_cursor > parser->config.max_path_length)
         {
+            DynStringFree(path);
             request->bail_resp_code = HTTPCodeURITooLong;
             return HTTPRequestParserReturnError;
         }
